@@ -4,9 +4,10 @@ Every dataset returns (image, label):
     image: PIL.Image after the canonical preprocessing (or after `transform`, if given)
     label: REAL (0) or FAKE (1)
 
-A new dataset subclasses DetectionDataset and implements only __len__ and
-load_raw(i). Preprocessing, label checking and the optional model transform
-are handled here, so no student can forget them.
+A new dataset subclasses DetectionDataset and implements __len__, load_raw(i)
+and a `labels` list (all labels in index order, read without opening images,
+used by splits.py). Preprocessing, label checking and the optional model
+transform are handled here, so no student can forget them.
 """
 
 import csv
@@ -38,6 +39,8 @@ class DetectionDataset(Dataset):
         self.transform = transform
         self.preprocess_config = preprocess_config
         self.apply_preprocess = apply_preprocess
+
+    labels: list[int]  # set by subclasses; one entry per sample, in index order
 
     def __len__(self) -> int:
         raise NotImplementedError
@@ -74,6 +77,7 @@ class FolderDataset(DetectionDataset):
         self.samples += [(p, FAKE) for p in _list_images(root / fake_dir)]
         if not self.samples:
             raise FileNotFoundError(f"no images found under {root / real_dir} or {root / fake_dir}")
+        self.labels = [label for _, label in self.samples]
 
     def __len__(self) -> int:
         return len(self.samples)

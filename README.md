@@ -3,11 +3,14 @@
 CMPE 460 Deep Learning final project (Group 5).
 Comparing image-only, CLIP-based and VQA-based detectors for real vs. AI-generated images.
 
-| Student | Role | Models | Datasets |
-|---|---|---|---|
-| Güney Tepeli | Image-only (`src/models/image_only/`) | ResNet-50, ViT | CIFAKE, Tiny-GenImage |
-| Nisanur Üstün | CLIP-based (`src/models/clip/`) | CLIP linear probe, CLIP + CoOp | ELSA D3, AI vs. Human-Generated |
-| Nisanur Kaptan | VQA-based (`src/models/vqa/`) | BLIP-base VQA, BLIP-2 + LoRA | Defactify MS COCOAI, ArtiFact |
+| Student | Role | Models | Training method | Datasets |
+|---|---|---|---|---|
+| Güney Tepeli | Image-only (`src/models/image_only/`) | ResNet-50, ViT | Full fine-tune (both) | CIFAKE, Tiny-GenImage |
+| Nisanur Üstün | Vision-language embedding (`src/models/clip/`) | CLIP, SigLIP | Linear probe (both) | ELSA D3, AI vs. Human-Generated |
+| Nisanur Kaptan | VQA-based (`src/models/vqa/`) | BLIP-base VQA, Qwen2-VL-2B | LoRA (both) | Defactify MS COCOAI, ArtiFact |
+
+Each student's two models come from different model families, and both are trained with the same method, so a
+difference between them is caused by the model and not by the training recipe.
 
 All six models are also evaluated on a **shared test set** (Synthbuster + RAISE-1k) that no model is trained on.
 
@@ -21,31 +24,52 @@ src/common/         shared code, owned by Güney; ask before changing
   metrics.py        accuracy, precision, recall, F1, per-generator evaluation
   runtime.py        set_seed, get_device (CUDA > MPS > CPU)
   results.py        save_run / load_runs -> results/*.json
+  splits.py         the group split rule -> splits/<dataset>.json
 src/models/<role>/  each student's own models and training code
 scripts/            data preparation (prepare_shared_test.py)
 tests/              unit tests for the shared code
 results/            one JSON per run (small, committed)
+splits/             train/val/test indices per dataset (committed, shared by everyone)
 ```
 
 ## The shared contract
 
-1. **Datasets** subclass `DetectionDataset` and implement only `__len__` and `load_raw(i) -> (PIL.Image, label)`.
-   `__getitem__` then applies the canonical preprocessing, checks the label and runs your model's `transform`.
+1. **Datasets** subclass `DetectionDataset` and implement `__len__`, `load_raw(i) -> (PIL.Image, label)` and a
+   `labels` list. `__getitem__` then applies the canonical preprocessing, checks the label and runs your model's `transform`.
 2. **Labels**: always `REAL = 0`, `FAKE = 1` from `src.common.labels`. Never hard-code another convention.
-3. **Metrics**: always `src.common.metrics.evaluate(y_true, y_pred)`. Do not compute accuracy/F1 yourself.
-4. **Results**: save every run with `src.common.results.save_run(...)`, so the group table is built from `results/`.
-5. **Seed**: call `set_seed(42)` at the start of every run.
+3. **Splits**: always `src.common.splits.get_or_create_split(...)`. The first person to run it on a dataset commits
+   `splits/<dataset>.json`; everyone else then gets the same indices.
+4. **Metrics**: always `src.common.metrics.evaluate(y_true, y_pred)`. Do not compute accuracy/F1 yourself.
+5. **Results**: save every run with `src.common.results.save_run(...)`, so the group table is built from `results/`.
+6. **Seed**: call `set_seed(42)` at the start of every run.
 
 ```python
+from torch.utils.data import Subset
 from src.common.data import FolderDataset
 from src.common.metrics import evaluate
 from src.common.runtime import get_device, set_seed
+from src.common.splits import get_or_create_split
 
 set_seed(42)
-ds = FolderDataset("~/data/cifake/train", transform=my_model_transform)  # REAL/ and FAKE/ subfolders
+train_ds = FolderDataset("~/data/cifake/train", transform=my_model_transform)  # REAL/ and FAKE/ subfolders
+test_ds = FolderDataset("~/data/cifake/test", transform=my_model_transform)
+idx = get_or_create_split("cifake", train_ds.labels, official_test_labels=test_ds.labels)
+train, val, test = Subset(train_ds, idx["train"]), Subset(train_ds, idx["val"]), Subset(test_ds, idx["test"])
 ...
 metrics = evaluate(y_true, y_pred)
 ```
+
+## Split rule
+
+| Case | Rule |
+|---|---|
+| Dataset has an official test split | Official test = test; val = 10% of official train (stratified) |
+| No official split | Stratified 80 / 10 / 10 (train / val / test), seed 42 |
+| Large dataset | Capped per class before splitting: train + val ≤ 10,000 per class, test ≤ 2,000 per class |
+
+The cap keeps training budgets comparable: a model should not win because it saw 200k images while another saw 10k.
+Saved splits store each dataset's class counts; if your local copy differs (missing files, other version),
+loading the split raises an error instead of silently leaking test images into training.
 
 ## Why the canonical preprocessing matters
 

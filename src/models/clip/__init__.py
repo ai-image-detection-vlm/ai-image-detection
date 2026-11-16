@@ -1,1 +1,1 @@
-"""STU2 (Nisanur Üstün): CLIP-based detectors - linear probe, CoOp."""
+"""STU2 (Nisanur Üstün): vision-language embedding detectors - CLIP, SigLIP (linear probe)."""
