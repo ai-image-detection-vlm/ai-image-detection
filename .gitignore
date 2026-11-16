@@ -1,0 +1,28 @@
+# Datasets, model weights and checkpoints never go into the repository
+# (course rule, and GitHub rejects files over 100 MB).
+data/
+datasets/
+shared_test/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.zip
+
+# Secrets
+.env
+kaggle.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

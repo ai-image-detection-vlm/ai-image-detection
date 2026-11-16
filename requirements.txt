@@ -1,0 +1,10 @@
+# Shared core (used by src/common).
+pillow>=10.0
+numpy>=1.26
+torch>=2.2
+
+# Each role adds what its models need here, after the team agrees, e.g.
+#   torchvision        (image-only: ResNet-50, ViT)
+#   transformers       (CLIP, BLIP, BLIP-2)
+#   datasets           (Hugging Face streaming: Tiny-GenImage, ELSA D3, Defactify)
+#   peft, bitsandbytes (BLIP-2 + LoRA on Kaggle; bitsandbytes needs CUDA)
