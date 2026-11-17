@@ -4,7 +4,7 @@ numpy>=1.26
 torch>=2.2
 
 # Each role adds what its models need here, after the team agrees, e.g.
-#   torchvision        (image-only: ResNet-50, ViT)
+torchvision>=0.17   # image-only: ResNet-50, ViT
 #   transformers       (CLIP, BLIP, BLIP-2)
 #   datasets           (Hugging Face streaming: Tiny-GenImage, ELSA D3, Defactify)
 #   peft               (LoRA for BLIP-base and Qwen2-VL-2B)
