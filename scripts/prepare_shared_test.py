@@ -20,7 +20,7 @@ Inputs:
                        preprocessed and deleted one by one, so the ~tens of GB of
                        originals never sit on disk together
 
-Usage (from the repo root):
+Usage (from the repo root; the two halves may also run separately):
     python -m scripts.prepare_shared_test --synthbuster-dir ~/data/synthbuster \
         --raise-csv ~/data/RAISE_1k.csv --out-dir ~/data/shared_test
 """
@@ -117,6 +117,14 @@ def process_real_from_csv(
     return rows
 
 
+def scan_output(out_dir: Path) -> list[tuple]:
+    """List every processed image under out_dir, so the manifest covers all runs so far."""
+    rows = [(p.relative_to(out_dir).as_posix(), REAL, "real") for p in sorted((out_dir / "real").glob("*.jpg"))]
+    for gen_dir in sorted(d for d in (out_dir / "fake").glob("*") if d.is_dir()):
+        rows += [(p.relative_to(out_dir).as_posix(), FAKE, gen_dir.name) for p in sorted(gen_dir.glob("*.jpg"))]
+    return rows
+
+
 def write_manifest(rows: list[tuple], out_dir: Path) -> Path:
     path = out_dir / "manifest.csv"
     with path.open("w", newline="") as f:
@@ -128,8 +136,8 @@ def write_manifest(rows: list[tuple], out_dir: Path) -> Path:
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--synthbuster-dir", type=Path, required=True)
-    real = parser.add_mutually_exclusive_group(required=True)
+    parser.add_argument("--synthbuster-dir", type=Path)
+    real = parser.add_mutually_exclusive_group()
     real.add_argument("--raise-dir", type=Path)
     real.add_argument("--raise-csv", type=Path)
     parser.add_argument("--raise-column", default="TIFF", help="URL column of the RAISE CSV")
@@ -137,18 +145,25 @@ def main(argv=None) -> None:
     parser.add_argument("--size", type=int, default=PreprocessConfig.size)
     parser.add_argument("--jpeg-quality", type=int, default=PreprocessConfig.jpeg_quality)
     args = parser.parse_args(argv)
+    if not (args.synthbuster_dir or args.raise_dir or args.raise_csv):
+        parser.error("give --synthbuster-dir and/or one of --raise-dir / --raise-csv")
 
     config = PreprocessConfig(size=args.size, jpeg_quality=args.jpeg_quality)
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    print("Fake images (Synthbuster):")
-    rows = process_fakes(args.synthbuster_dir, args.out_dir, config)
-    print("Real images (RAISE-1k):")
+    # The two halves can run separately (e.g. RAISE while Synthbuster is still downloading);
+    # the manifest is rebuilt from everything in out_dir after each run.
+    if args.synthbuster_dir:
+        print("Fake images (Synthbuster):")
+        process_fakes(args.synthbuster_dir, args.out_dir, config)
     if args.raise_dir:
-        rows += process_real_from_dir(args.raise_dir, args.out_dir, config)
-    else:
-        rows += process_real_from_csv(args.raise_csv, args.raise_column, args.out_dir, config)
+        print("Real images (RAISE-1k):")
+        process_real_from_dir(args.raise_dir, args.out_dir, config)
+    elif args.raise_csv:
+        print("Real images (RAISE-1k):")
+        process_real_from_csv(args.raise_csv, args.raise_column, args.out_dir, config)
 
+    rows = scan_output(args.out_dir)
     n_real = sum(1 for r in rows if r[1] == REAL)
     path = write_manifest(rows, args.out_dir)
     print(f"Done: {n_real} real, {len(rows) - n_real} fake -> {path}")
