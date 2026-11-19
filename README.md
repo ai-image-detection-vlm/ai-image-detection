@@ -21,7 +21,7 @@ src/common/         shared code, owned by Güney; ask before changing
   labels.py         REAL = 0, FAKE = 1 (FAKE is the positive class)
   preprocessing.py  canonical pipeline applied to every image
   data.py           dataset contract: DetectionDataset, FolderDataset, ManifestDataset
-  metrics.py        accuracy, precision, recall, F1, per-generator evaluation
+  metrics.py        accuracy, precision, recall, F1, macro-F1, per-generator evaluation
   runtime.py        set_seed, get_device (CUDA > MPS > CPU)
   results.py        save_run / load_runs -> results/*.json
   splits.py         the group split rule -> splits/<dataset>.json
@@ -39,7 +39,7 @@ splits/             train/val/test indices per dataset (committed, shared by eve
 2. **Labels**: always `REAL = 0`, `FAKE = 1` from `src.common.labels`. Never hard-code another convention.
 3. **Splits**: always `src.common.splits.get_or_create_split(...)`. The first person to run it on a dataset commits
    `splits/<dataset>.json`; everyone else then gets the same indices.
-4. **Metrics**: always `src.common.metrics.evaluate(y_true, y_pred)`. Do not compute accuracy/F1 yourself.
+4. **Metrics**: always `src.common.metrics.evaluate(y_true, y_pred)`. Do not compute accuracy/F1 yourself. `f1` scores the FAKE class; on imbalanced data also report `macro_f1` (mean of FAKE and REAL F1).
 5. **Results**: save every run with `src.common.results.save_run(...)`, so the group table is built from `results/`.
 6. **Seed**: call `set_seed(42)` at the start of every run.
 

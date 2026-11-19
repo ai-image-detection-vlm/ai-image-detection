@@ -31,19 +31,39 @@ def _safe_div(num: float, den: float) -> float:
     return num / den if den else 0.0
 
 
-def evaluate(y_true: Sequence[int], y_pred: Sequence[int]) -> dict[str, float]:
-    """Accuracy, precision, recall and F1 (positive class = FAKE)."""
-    c = confusion_counts(y_true, y_pred)
-    precision = _safe_div(c["tp"], c["tp"] + c["fp"])
-    recall = _safe_div(c["tp"], c["tp"] + c["fn"])
+def _f1(tp: int, fp: int, fn: int) -> float:
+    precision = _safe_div(tp, tp + fp)
+    recall = _safe_div(tp, tp + fn)
+    return _safe_div(2 * precision * recall, precision + recall)
+
+
+def metrics_from_counts(c: dict[str, int]) -> dict[str, float]:
+    """All metrics from confusion counts; also recomputes metrics of saved results.
+
+    f1 scores the FAKE class only. macro_f1 is the mean of the FAKE-class and
+    REAL-class F1, so both classes weigh the same even when the data is
+    imbalanced: a model that calls everything fake keeps a high f1 on fake-heavy
+    data, but its REAL-class F1 is 0, which pulls macro_f1 down.
+    """
+    n = c["tp"] + c["fp"] + c["tn"] + c["fn"]
+    if n == 0:
+        raise ValueError("cannot evaluate an empty prediction list")
+    f1_fake = _f1(c["tp"], c["fp"], c["fn"])
+    f1_real = _f1(c["tn"], c["fn"], c["fp"])  # REAL as positive: roles of the counts swap
     return {
-        "accuracy": (c["tp"] + c["tn"]) / len(y_true),
-        "precision": precision,
-        "recall": recall,
-        "f1": _safe_div(2 * precision * recall, precision + recall),
-        "n": len(y_true),
-        **c,
+        "accuracy": (c["tp"] + c["tn"]) / n,
+        "precision": _safe_div(c["tp"], c["tp"] + c["fp"]),
+        "recall": _safe_div(c["tp"], c["tp"] + c["fn"]),
+        "f1": f1_fake,
+        "macro_f1": (f1_fake + f1_real) / 2,
+        "n": n,
+        **{k: c[k] for k in ("tp", "fp", "tn", "fn")},
     }
+
+
+def evaluate(y_true: Sequence[int], y_pred: Sequence[int]) -> dict[str, float]:
+    """Accuracy, precision, recall, F1 (positive class = FAKE) and macro-F1."""
+    return metrics_from_counts(confusion_counts(y_true, y_pred))
 
 
 def evaluate_by_group(

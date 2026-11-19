@@ -1,7 +1,7 @@
 import unittest
 
 from src.common.labels import FAKE, REAL
-from src.common.metrics import evaluate, evaluate_by_group
+from src.common.metrics import evaluate, evaluate_by_group, metrics_from_counts
 
 
 class MetricsTests(unittest.TestCase):
@@ -15,12 +15,27 @@ class MetricsTests(unittest.TestCase):
         self.assertAlmostEqual(m["precision"], 0.75)
         self.assertAlmostEqual(m["recall"], 0.75)
         self.assertAlmostEqual(m["f1"], 0.75)
+        self.assertAlmostEqual(m["macro_f1"], 0.75)  # symmetric errors: REAL F1 is also 0.75
 
     def test_always_real_model_gets_zero_f1(self):
         # A model that never predicts fake can still have 50% accuracy; F1 exposes it.
         m = evaluate([FAKE, REAL, FAKE, REAL], [REAL] * 4)
         self.assertAlmostEqual(m["accuracy"], 0.5)
         self.assertEqual(m["f1"], 0.0)
+
+    def test_macro_f1_exposes_always_fake_model_on_imbalanced_data(self):
+        # 1 real : 5 fake, model says fake for everything.
+        # FAKE F1 = 2*(5/6)*1/(5/6+1) = 10/11 ~ 0.909 looks good; REAL F1 = 0.
+        m = evaluate([REAL] + [FAKE] * 5, [FAKE] * 6)
+        self.assertAlmostEqual(m["f1"], 10 / 11)
+        self.assertAlmostEqual(m["macro_f1"], 5 / 11)
+
+    def test_metrics_from_saved_counts_match_evaluate(self):
+        y_true = [FAKE, FAKE, FAKE, REAL, REAL, REAL, REAL]
+        y_pred = [FAKE, REAL, FAKE, FAKE, REAL, REAL, REAL]
+        m = evaluate(y_true, y_pred)
+        counts = {k: m[k] for k in ("tp", "fp", "tn", "fn")}
+        self.assertEqual(metrics_from_counts(counts), m)
 
     def test_invalid_inputs_raise(self):
         with self.assertRaises(ValueError):
