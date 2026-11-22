@@ -27,6 +27,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Subset
 
+from src.common.labels import FAKE
 from src.common.metrics import evaluate, evaluate_by_group
 from src.common.results import RESULTS_DIR, save_run
 from src.common.runtime import get_device, set_seed
@@ -42,16 +43,35 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 @torch.no_grad()
 def predict(model: nn.Module, loader: DataLoader, device: torch.device, max_batches: int | None = None):
-    """Return (labels, predictions) as Python lists."""
+    """Return (labels, predictions, scores) as Python lists.
+
+    scores is P(FAKE) per image: the softmax of the two answer logits, i.e. the
+    probability of "no" when only "yes" and "no" are allowed. evaluate() turns
+    it into ROC-AUC, which does not depend on the 0.5 threshold behind argmax.
+    """
     model.eval()
-    y_true, y_pred = [], []
+    y_true, y_pred, scores = [], [], []
     for i, (images, labels) in enumerate(loader):
         if max_batches is not None and i >= max_batches:
             break
         logits = model(images.to(device))
         y_pred += logits.argmax(dim=1).cpu().tolist()
+        scores += logits.softmax(dim=1)[:, FAKE].cpu().tolist()
         y_true += labels.tolist()
-    return y_true, y_pred
+    return y_true, y_pred, scores
+
+
+def load_lora(model: nn.Module, ckpt: Path, device: torch.device) -> None:
+    """Load a LoRA-only checkpoint written by trainable_state().
+
+    strict=False because the file holds only the LoRA weights; a LoRA weight
+    that is missing (e.g. a different --lora-r or target list) still raises.
+    """
+    result = model.load_state_dict(torch.load(ckpt, map_location=device), strict=False)
+    missing_lora = [k for k in result.missing_keys if "lora_" in k]
+    if missing_lora or result.unexpected_keys:
+        raise RuntimeError(f"{ckpt} does not match the model: missing {missing_lora[:3]}, "
+                           f"unexpected {result.unexpected_keys[:3]}")
 
 
 def train_one_epoch(model, loader, optimizer, scheduler, device, max_batches=None) -> float:
@@ -133,7 +153,8 @@ def main(argv=None) -> None:
 
     if zero_shot:
         model.to(device)
-        best_val = evaluate(*predict(model, val_loader, device, args.max_eval_batches))
+        y_true, y_pred, scores = predict(model, val_loader, device, args.max_eval_batches)
+        best_val = evaluate(y_true, y_pred, scores)
     else:
         add_lora(model, r=args.lora_r, alpha=args.lora_alpha, dropout=args.lora_dropout)
         model.blip.print_trainable_parameters()
@@ -152,7 +173,8 @@ def main(argv=None) -> None:
         for epoch in range(1, args.epochs + 1):
             start = time.time()
             loss = train_one_epoch(model, train_loader, optimizer, scheduler, device, args.max_train_batches)
-            val = evaluate(*predict(model, val_loader, device, args.max_eval_batches))
+            y_true, y_pred, scores = predict(model, val_loader, device, args.max_eval_batches)
+            val = evaluate(y_true, y_pred, scores)
             history.append({"epoch": epoch, "train_loss": round(loss, 4), "val_macro_f1": round(val["macro_f1"], 4),
                             "val_f1": round(val["f1"], 4), "val_accuracy": round(val["accuracy"], 4),
                             "seconds": round(time.time() - start)})
@@ -164,19 +186,17 @@ def main(argv=None) -> None:
                 print(f"early stop: no val macro-F1 gain for {args.patience} epochs")
                 break
 
-        # strict=False: the checkpoint holds only the LoRA weights.
-        missing_lora = [k for k in model.load_state_dict(torch.load(ckpt, map_location=device), strict=False)
-                        .missing_keys if "lora_" in k]
-        if missing_lora:
-            raise RuntimeError(f"checkpoint is missing LoRA weights: {missing_lora[:3]}")
+        load_lora(model, ckpt, device)
 
-    y_true, y_pred = predict(model, test_loader, device, args.max_eval_batches)
-    test = evaluate(y_true, y_pred)
+    y_true, y_pred, scores = predict(model, test_loader, device, args.max_eval_batches)
+    test = evaluate(y_true, y_pred, scores)
     groups = getattr(test_source, "groups", None)
     if groups is not None:
-        test["by_generator"] = evaluate_by_group(y_true, y_pred, [groups[i] for i in idx["test"][:len(y_true)]])
+        test["by_generator"] = evaluate_by_group(
+            y_true, y_pred, [groups[i] for i in idx["test"][:len(y_true)]], scores)
     print(f"best epoch {best_epoch} | val macro-F1 {best_val['macro_f1']:.4f} | "
-          f"test acc {test['accuracy']:.4f} F1 {test['f1']:.4f} macro-F1 {test['macro_f1']:.4f}")
+          f"test acc {test['accuracy']:.4f} F1 {test['f1']:.4f} macro-F1 {test['macro_f1']:.4f} "
+          f"AUC {test['auc'] if test['auc'] is None else round(test['auc'], 4)}")
 
     config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
     config.update({"best_epoch": best_epoch, "history": history, "split_sizes": {k: len(v) for k, v in idx.items()},
