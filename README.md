@@ -22,6 +22,7 @@ src/common/         shared code, owned by Güney; ask before changing
   preprocessing.py  canonical pipeline applied to every image
   data.py           dataset contract: DetectionDataset, FolderDataset, ManifestDataset
   metrics.py        accuracy, precision, recall, F1, macro-F1, per-generator evaluation
+  shared_test.py    load, score and save the shared test set
   runtime.py        set_seed, get_device (CUDA > MPS > CPU)
   results.py        save_run / load_runs -> results/*.json
   splits.py         the group split rule -> splits/<dataset>.json
@@ -83,6 +84,27 @@ Related reading: *Fake or JPEG? Revealing Common Biases in Generated Image Detec
 
 ## Shared test set
 
+You do not need to build it: get `shared_test.zip` (251 MB, MD5 `dce3e8e8bb7b504eb2d97cb0f18b7d6a`)
+from Güney and unzip it to `~/data/shared_test`, or set `SHARED_TEST_DIR` to where you unzipped it.
+It holds 9 generators x 1000 Synthbuster fakes and 999 RAISE-1k reals (one RAISE file is corrupt on the server).
+
+Every trained model is scored on it, whatever dataset it was trained on:
+
+```python
+from src.common.shared_test import load_shared_test, save_shared_test_run
+
+ds = load_shared_test(transform=my_eval_transform)   # images are already canonical
+y_pred = ...                                          # your 0/1 predictions, in the order of ds
+save_shared_test_run("student", "model", "train_dataset", ds.labels, y_pred,
+                     ds.generators, config, device)
+```
+
+This writes `results/<student>__<model>__<train_dataset>__shared_test.json` with the overall metrics and a
+`by_generator` entry for each generator (its 1000 fakes against the same 999 reals). Overall is 9 fake : 1 real,
+so compare models on `macro_f1`, not `f1`. Image-only example: `src/models/image_only/eval_shared_test.py`.
+
+To rebuild the set from the sources:
+
 1. Download `synthbuster.zip` (12.4 GB) from <https://zenodo.org/records/10066460> and extract it.
 2. Get the RAISE-1k CSV from <https://loki.disi.unitn.it/RAISE/download.html> (RAISE-1k, fill the form yourself).
 3. Run:
@@ -92,8 +114,6 @@ python -m scripts.prepare_shared_test --synthbuster-dir ~/data/synthbuster --rai
 ```
 
 The RAISE TIFFs are downloaded, preprocessed and deleted one by one, so the originals never fill the disk.
-Load the result with `ManifestDataset("~/data/shared_test/manifest.csv", apply_preprocess=False)` and score it with
-`evaluate_by_group(..., dataset.generators)`: each generator's 1000 fakes against the same 1000 real images.
 
 ## Rules
 
