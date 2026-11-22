@@ -1,0 +1,74 @@
+{
+  "student": "kaptan",
+  "model": "blip_vqa_base",
+  "dataset": "defactify",
+  "split": "val",
+  "metrics": {
+    "accuracy": 0.9923529411764705,
+    "precision": 0.9920239282153539,
+    "recall": 0.995,
+    "f1": 0.9935097353969046,
+    "macro_f1": 0.992102040210979,
+    "n": 1700,
+    "tp": 995,
+    "fp": 8,
+    "tn": 692,
+    "fn": 5
+  },
+  "config": {
+    "dataset": "defactify",
+    "data_root": "/Users/nisanurkaptan/data/defactify",
+    "epochs": 3,
+    "patience": 2,
+    "batch_size": 8,
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "num_workers": 4,
+    "seed": 42,
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 3,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1114,
+        "val_macro_f1": 0.9687,
+        "val_f1": 0.9734,
+        "val_accuracy": 0.9694,
+        "seconds": 2555
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.0252,
+        "val_macro_f1": 0.9909,
+        "val_f1": 0.9925,
+        "val_accuracy": 0.9912,
+        "seconds": 2476
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0077,
+        "val_macro_f1": 0.9921,
+        "val_f1": 0.9935,
+        "val_accuracy": 0.9924,
+        "seconds": 2711
+      }
+    ],
+    "split_sizes": {
+      "train": 15300,
+      "val": 1700,
+      "test": 4000
+    },
+    "question": "is this image real?",
+    "selection_metric": "val macro_f1"
+  },
+  "device": "mps",
+  "machine": "macOS-26.6.2-arm64-arm-64bit",
+  "timestamp": "2026-11-22T17:47:14+00:00"
+}
