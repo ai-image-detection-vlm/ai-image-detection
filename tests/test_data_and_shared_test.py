@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 from scripts.prepare_shared_test import main as prepare_shared_test
-from src.common.data import FolderDataset, ManifestDataset
+from src.common.data import FolderDataset, HFImageDataset, ManifestDataset
 from src.common.labels import FAKE, REAL
 from src.common.metrics import evaluate_by_group
 from src.common.preprocessing import preprocess
@@ -83,3 +83,23 @@ class SharedTestSetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HFImageDatasetTests(unittest.TestCase):
+    def _hf(self, labels):
+        from datasets import Dataset
+        imgs = [Image.fromarray(np.full((40, 60, 3), 10 * i, dtype=np.uint8)) for i in range(len(labels))]
+        return Dataset.from_dict({"image": imgs, "label": labels, "generator": ["g"] * len(labels)})
+
+    def test_labels_groups_and_canonical_images(self):
+        ds = HFImageDataset(self._hf([REAL, FAKE, FAKE]), group_column="generator")
+        self.assertEqual(ds.labels, [REAL, FAKE, FAKE])
+        self.assertEqual(ds.groups, ["g", "g", "g"])
+        img, label = ds[1]
+        self.assertEqual((img.size, label), ((224, 224), FAKE))
+
+    def test_label_map_and_invalid_labels(self):
+        ds = HFImageDataset(self._hf(["real", "fake"]), label_map={"real": REAL, "fake": FAKE})
+        self.assertEqual(ds.labels, [REAL, FAKE])
+        with self.assertRaises(ValueError):
+            HFImageDataset(self._hf([0, 2]))

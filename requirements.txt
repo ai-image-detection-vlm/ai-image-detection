@@ -6,5 +6,6 @@ torch>=2.2
 # Each role adds what its models need here, after the team agrees, e.g.
 torchvision>=0.17   # image-only: ResNet-50, ViT
 #   transformers       (CLIP, BLIP, BLIP-2)
-#   datasets           (Hugging Face streaming: Tiny-GenImage, ELSA D3, Defactify)
+datasets==5.1.0     # Hugging Face datasets: Tiny-GenImage, ELSA D3 (streaming), Defactify
+huggingface-hub==1.33.0  # pinned: datasets alone pulls 2.x, which breaks transformers 5.x (needs <2.0)
 #   peft               (LoRA for BLIP-base and Qwen2-VL-2B)

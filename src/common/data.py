@@ -110,3 +110,31 @@ class ManifestDataset(DetectionDataset):
 
     def load_raw(self, index: int):
         return Image.open(self.paths[index]), self.labels[index]
+
+
+class HFImageDataset(DetectionDataset):
+    """A Hugging Face `datasets.Dataset` with an image column and a 0/1 label column.
+
+    `label_map` translates the dataset's own label values to REAL/FAKE when
+    they differ (e.g. {"fake": FAKE, "real": REAL}); by default the values are
+    used as they are and must already be 0 = real, 1 = fake. `groups` keeps an
+    optional per-sample column (such as the generator) for evaluate_by_group.
+
+    Reading `labels` touches only the label column, so splits.py never decodes
+    an image.
+    """
+
+    def __init__(self, hf_dataset, image_column="image", label_column="label",
+                 label_map=None, group_column=None, **kwargs):
+        super().__init__(**kwargs)
+        self.data = hf_dataset
+        self.image_column = image_column
+        raw = hf_dataset[label_column]
+        self.labels = [check_label(label_map[v] if label_map else int(v)) for v in raw]
+        self.groups = list(hf_dataset[group_column]) if group_column else None
+
+    def __len__(self) -> int:
+        return len(self.labels)
+
+    def load_raw(self, index: int):
+        return self.data[index][self.image_column], self.labels[index]
