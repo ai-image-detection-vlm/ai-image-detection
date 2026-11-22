@@ -103,3 +103,15 @@ class HFImageDatasetTests(unittest.TestCase):
         self.assertEqual(ds.labels, [REAL, FAKE])
         with self.assertRaises(ValueError):
             HFImageDataset(self._hf([0, 2]))
+
+
+class HFClassLabelGroupTests(unittest.TestCase):
+    def test_classlabel_groups_become_names_and_real_is_lowercase(self):
+        from datasets import ClassLabel, Dataset, Features, Image as HFImage, Value
+        imgs = [Image.fromarray(np.zeros((8, 8, 3), dtype=np.uint8)) for _ in range(3)]
+        features = Features({"image": HFImage(), "label": Value("int64"),
+                             "generator": ClassLabel(names=["Real", "ADM", "GLIDE"])})
+        hf = Dataset.from_dict({"image": imgs, "label": [REAL, FAKE, FAKE], "generator": [0, 1, 2]},
+                               features=features)
+        ds = HFImageDataset(hf, group_column="generator")
+        self.assertEqual(ds.groups, ["real", "ADM", "GLIDE"])

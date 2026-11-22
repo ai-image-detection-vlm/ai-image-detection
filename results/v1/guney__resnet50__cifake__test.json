@@ -1,0 +1,82 @@
+{
+  "student": "guney",
+  "model": "resnet50",
+  "dataset": "cifake",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.97325,
+    "precision": 0.97778899545684,
+    "recall": 0.9685,
+    "f1": 0.9731223310725947,
+    "macro_f1": 0.9732493964395071,
+    "n": 4000,
+    "tp": 1937,
+    "fp": 44,
+    "tn": 1956,
+    "fn": 63
+  },
+  "config": {
+    "model": "resnet50",
+    "dataset": "cifake",
+    "data_root": "/Users/guneytepeli/data/cifake",
+    "epochs": 5,
+    "patience": 2,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "num_workers": 6,
+    "seed": 42,
+    "no_pretrained": false,
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 4,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.2107,
+        "val_f1": 0.9524,
+        "val_accuracy": 0.953,
+        "seconds": 405
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1023,
+        "val_f1": 0.961,
+        "val_accuracy": 0.961,
+        "seconds": 383
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0572,
+        "val_f1": 0.96,
+        "val_accuracy": 0.9605,
+        "seconds": 386
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0287,
+        "val_f1": 0.9668,
+        "val_accuracy": 0.967,
+        "seconds": 377
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0176,
+        "val_f1": 0.9643,
+        "val_accuracy": 0.9645,
+        "seconds": 374
+      }
+    ],
+    "split_sizes": {
+      "train": 18000,
+      "val": 2000,
+      "test": 4000
+    }
+  },
+  "device": "mps",
+  "machine": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-17T22:18:01+00:00"
+}

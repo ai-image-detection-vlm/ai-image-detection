@@ -131,7 +131,19 @@ class HFImageDataset(DetectionDataset):
         self.image_column = image_column
         raw = hf_dataset[label_column]
         self.labels = [check_label(label_map[v] if label_map else int(v)) for v in raw]
-        self.groups = list(hf_dataset[group_column]) if group_column else None
+        self.groups = self._read_groups(hf_dataset, group_column) if group_column else None
+
+    @staticmethod
+    def _read_groups(hf_dataset, column) -> list:
+        """Group values as names. A ClassLabel column (stored as ints) is turned
+        into its names, and its real class into "real", which evaluate_by_group
+        expects for the images shared by every group."""
+        values = list(hf_dataset[column])
+        feature = getattr(hf_dataset, "features", {}).get(column)
+        if not hasattr(feature, "int2str"):
+            return values
+        names = [n if n.lower() != "real" else "real" for n in feature.names]
+        return [names[v] for v in values]
 
     def __len__(self) -> int:
         return len(self.labels)

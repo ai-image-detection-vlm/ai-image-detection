@@ -17,34 +17,66 @@ import argparse
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Subset
 
-from src.common.metrics import evaluate
+from src.common.labels import FAKE, REAL
+from src.common.metrics import evaluate, evaluate_by_group
 from src.common.results import RESULTS_DIR, save_run
 from src.common.runtime import get_device, set_seed
 from src.common.splits import SPLITS_DIR, get_or_create_split
 
 from .datasets import LOADERS
-from .models import build_model, build_transforms
+from .models import build_model, build_transforms, freeze_backbone
 
 STUDENT = "guney"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
+def run_label(model: str, tag: str | None) -> str:
+    """Name used in checkpoint and result files: resnet50, or resnet50-<tag>."""
+    return f"{model}-{tag}" if tag else model
+
+
+def exclude_generator(idx: dict, pool, generator: str, dataset: str, seed: int = 42) -> dict:
+    """Leave-one-generator-out: remove `generator`'s fakes from train and val.
+
+    The same number of random reals is removed from each, so the classes stay
+    balanced as in the base run. The test indices are untouched, so the test
+    set still contains that generator and its by_generator entry measures how
+    the model does on a generator it never saw.
+    """
+    groups = getattr(pool, "groups", None)
+    if groups is None:
+        raise SystemExit(f"--exclude-generator needs a dataset with generator ids; {dataset} has none")
+    names = sorted(set(groups) - {"real"})
+    if generator not in names:
+        raise SystemExit(f"unknown generator {generator!r}; choose from {names}")
+    rng = np.random.default_rng(seed)
+    out = dict(idx)
+    for split in ("train", "val"):
+        drop = {i for i in idx[split] if groups[i] == generator}
+        reals = [i for i in idx[split] if pool.labels[i] == REAL]
+        drop |= set(rng.choice(reals, size=len(drop), replace=False).tolist())
+        out[split] = [i for i in idx[split] if i not in drop]
+    return out
+
+
 @torch.no_grad()
 def predict(model: nn.Module, loader: DataLoader, device: torch.device, max_batches: int | None = None):
-    """Return (labels, predictions) as Python lists."""
+    """Return (labels, predictions, FAKE probabilities) as Python lists."""
     model.eval()
-    y_true, y_pred = [], []
+    y_true, y_pred, y_score = [], [], []
     for i, (images, labels) in enumerate(loader):
         if max_batches is not None and i >= max_batches:
             break
         logits = model(images.to(device))
         y_pred += logits.argmax(dim=1).cpu().tolist()
+        y_score += logits.softmax(dim=1)[:, FAKE].cpu().tolist()
         y_true += labels.tolist()
-    return y_true, y_pred
+    return y_true, y_pred, y_score
 
 
 def train_one_epoch(model, loader, optimizer, scheduler, device, max_batches=None) -> float:
@@ -78,6 +110,11 @@ def main(argv=None) -> None:
     p.add_argument("--num-workers", type=int, default=4)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--no-pretrained", action="store_true", help="random init (debugging only)")
+    p.add_argument("--freeze-backbone", action="store_true", help="linear probe: train only the head")
+    p.add_argument("--exclude-generator", help="tiny_genimage only: drop this generator's fakes "
+                   "(and as many random reals) from train and val; test keeps it")
+    p.add_argument("--tag", help="suffix for checkpoint and result names, e.g. probe, seed1, no-GLIDE; "
+                   "without it a rerun overwrites the base run")
     # Smoke-test switches: limit work per epoch and write to scratch folders.
     p.add_argument("--max-train-batches", type=int)
     p.add_argument("--max-eval-batches", type=int)
@@ -100,6 +137,8 @@ def main(argv=None) -> None:
         splits_dir=args.splits_dir,
     )
     test_source = official_test if official_test is not None else val_pool
+    if args.exclude_generator:
+        idx = exclude_generator(idx, train_pool, args.exclude_generator, args.dataset)
     print({k: len(v) for k, v in idx.items()})
 
     def loader(ds, indices, shuffle):
@@ -113,12 +152,14 @@ def main(argv=None) -> None:
     test_loader = loader(test_source, idx["test"], shuffle=False)
 
     model = build_model(args.model, pretrained=not args.no_pretrained).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    params = freeze_backbone(model, args.model) if args.freeze_backbone else model.parameters()
+    optimizer = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay)
     steps_per_epoch = min(len(train_loader), args.max_train_batches or len(train_loader))
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs * steps_per_epoch)
 
     args.checkpoint_dir.mkdir(parents=True, exist_ok=True)
-    ckpt = args.checkpoint_dir / f"{STUDENT}__{args.model}__{args.dataset}.pt"
+    run_name = run_label(args.model, args.tag)
+    ckpt = args.checkpoint_dir / f"{STUDENT}__{run_name}__{args.dataset}.pt"
     best_f1, best_epoch, best_val, history = -1.0, 0, None, []
 
     for epoch in range(1, args.epochs + 1):
@@ -136,13 +177,18 @@ def main(argv=None) -> None:
             break
 
     model.load_state_dict(torch.load(ckpt, map_location=device))
-    test = evaluate(*predict(model, test_loader, device, args.max_eval_batches))
+    y_true, y_pred, y_score = predict(model, test_loader, device, args.max_eval_batches)
+    test = evaluate(y_true, y_pred, y_score)
+    test_groups = getattr(test_source, "groups", None)
+    if test_groups is not None:
+        groups = [test_groups[i] for i in idx["test"][: len(y_true)]]
+        test["by_generator"] = evaluate_by_group(y_true, y_pred, groups, y_score)
     print(f"best epoch {best_epoch} | val F1 {best_val['f1']:.4f} | test acc {test['accuracy']:.4f} F1 {test['f1']:.4f}")
 
     config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
     config.update({"best_epoch": best_epoch, "history": history, "split_sizes": {k: len(v) for k, v in idx.items()}})
     for split, metrics in (("val", best_val), ("test", test)):
-        save_run(STUDENT, args.model, args.dataset, split, metrics, config, str(device), results_dir=args.results_dir)
+        save_run(STUDENT, run_name, args.dataset, split, metrics, config, str(device), results_dir=args.results_dir)
 
 
 if __name__ == "__main__":

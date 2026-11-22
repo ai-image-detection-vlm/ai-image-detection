@@ -8,8 +8,9 @@ How to use it, whatever the model:
 
     ds = load_shared_test(transform=my_eval_transform)
     y_pred = ...  # your model's 0/1 predictions, in the order of ds
+    scores = ...  # optional: P(FAKE) per image, same order; adds "auc"
     save_shared_test_run("guney", "resnet50", "cifake", ds.labels, y_pred,
-                         ds.generators, config, device)
+                         ds.generators, config, device, scores=scores)
 
 The set is built by scripts/prepare_shared_test.py. Images are already in
 canonical form, so they are loaded with apply_preprocess=False.
@@ -42,16 +43,20 @@ def load_shared_test(transform=None, manifest_path=None) -> ManifestDataset:
 
 
 def score_shared_test(
-    y_true: Sequence[int], y_pred: Sequence[int], generators: Sequence[str]
+    y_true: Sequence[int],
+    y_pred: Sequence[int],
+    generators: Sequence[str],
+    scores: Sequence[float] | None = None,
 ) -> dict:
     """Overall metrics plus one entry per generator.
 
     Overall is 9000 fake : 999 real, so read macro_f1 there, not f1. Each
     per-generator entry is balanced (its 1000 fakes against the same 999 reals).
+    With scores (P(FAKE) per image), every entry also gets "auc".
     """
     return {
-        **evaluate(y_true, y_pred),
-        "by_generator": evaluate_by_group(y_true, y_pred, generators),
+        **evaluate(y_true, y_pred, scores),
+        "by_generator": evaluate_by_group(y_true, y_pred, generators, scores),
     }
 
 
@@ -65,8 +70,14 @@ def save_shared_test_run(
     config: dict,
     device: str,
     results_dir: Path = RESULTS_DIR,
+    scores: Sequence[float] | None = None,
+    split: str = SPLIT_NAME,
 ) -> Path:
-    """Score and save as results/<student>__<model>__<train_dataset>__shared_test.json."""
-    metrics = score_shared_test(y_true, y_pred, generators)
-    return save_run(student, model, train_dataset, SPLIT_NAME, metrics, config, device,
+    """Score and save as results/<student>__<model>__<train_dataset>__<split>.json.
+
+    `split` stays "shared_test" except for variants of the same images, such as
+    the JPEG robustness runs ("shared_test_jpeg50").
+    """
+    metrics = score_shared_test(y_true, y_pred, generators, scores)
+    return save_run(student, model, train_dataset, split, metrics, config, device,
                     results_dir=results_dir)

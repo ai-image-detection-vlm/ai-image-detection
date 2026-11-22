@@ -25,6 +25,22 @@ def build_model(name: str, pretrained: bool = True) -> nn.Module:
     return model
 
 
+def freeze_backbone(model: nn.Module, name: str) -> list[nn.Parameter]:
+    """Freeze every weight except the 2-class head (linear probe); return the trainable ones.
+
+    The pretrained features stay as they are and only a linear classifier is
+    learned on top, so the model has far fewer weights it can overfit with.
+    Note for ResNet-50: BatchNorm running statistics still update in train
+    mode; ViT has LayerNorm only, so its backbone is fully fixed.
+    """
+    head = model.fc if name == "resnet50" else model.heads.head
+    for p in model.parameters():
+        p.requires_grad = False
+    for p in head.parameters():
+        p.requires_grad = True
+    return list(head.parameters())
+
+
 def build_transforms(train: bool) -> transforms.Compose:
     """Tensor conversion + ImageNet normalization on the canonical 224x224 image.
 

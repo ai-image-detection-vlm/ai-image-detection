@@ -1,7 +1,7 @@
 import unittest
 
 from src.common.labels import FAKE, REAL
-from src.common.metrics import evaluate, evaluate_by_group, metrics_from_counts
+from src.common.metrics import evaluate, evaluate_by_group, metrics_from_counts, roc_auc
 
 
 class MetricsTests(unittest.TestCase):
@@ -54,6 +54,47 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(by_gen["sdxl"]["n"], 4)  # 2 real + 2 sdxl
         self.assertAlmostEqual(by_gen["sdxl"]["accuracy"], 1.0)
         self.assertAlmostEqual(by_gen["dalle3"]["accuracy"], 0.5)
+
+
+
+class RocAucTests(unittest.TestCase):
+    def test_perfect_inverted_and_constant(self):
+        y = [REAL, REAL, FAKE, FAKE]
+        self.assertEqual(roc_auc(y, [0.1, 0.2, 0.8, 0.9]), 1.0)
+        self.assertEqual(roc_auc(y, [0.9, 0.8, 0.2, 0.1]), 0.0)
+        self.assertEqual(roc_auc(y, [0.5] * 4), 0.5)  # all ties: no ranking at all
+
+    def test_hand_computed_with_tie(self):
+        # fake/real pairs: (0.4 vs 0.1) win, (0.4 vs 0.4) tie, (0.9 vs 0.1) win, (0.9 vs 0.4) win
+        # -> (3 + 0.5) / 4
+        self.assertAlmostEqual(roc_auc([REAL, REAL, FAKE, FAKE], [0.1, 0.4, 0.4, 0.9]), 0.875)
+
+    def test_auc_ignores_the_threshold(self):
+        # every score above 0.5, so every prediction is FAKE, yet the ranking is perfect
+        y = [REAL, REAL, FAKE, FAKE]
+        m = evaluate(y, [FAKE] * 4, [0.6, 0.7, 0.8, 0.9])
+        self.assertEqual(m["tn"], 0)
+        self.assertEqual(m["auc"], 1.0)
+
+    def test_auc_is_none_with_one_class(self):
+        self.assertIsNone(evaluate([FAKE, FAKE], [FAKE, FAKE], [0.9, 0.8])["auc"])
+
+    def test_no_auc_without_scores(self):
+        self.assertNotIn("auc", evaluate([REAL, FAKE], [REAL, FAKE]))
+
+    def test_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            roc_auc([FAKE, FAKE], [0.1, 0.2])  # one class only
+        with self.assertRaises(ValueError):
+            roc_auc([FAKE, REAL], [0.1])
+
+    def test_per_group_auc(self):
+        y = [REAL, REAL, FAKE, FAKE, FAKE, FAKE]
+        groups = ["real", "real", "sdxl", "sdxl", "dalle3", "dalle3"]
+        scores = [0.2, 0.3, 0.9, 0.8, 0.1, 0.25]
+        by_gen = evaluate_by_group(y, [REAL] * 6, groups, scores)
+        self.assertEqual(by_gen["sdxl"]["auc"], 1.0)
+        self.assertAlmostEqual(by_gen["dalle3"]["auc"], 0.25)  # 0.25 beats 0.2 only
 
 
 if __name__ == "__main__":

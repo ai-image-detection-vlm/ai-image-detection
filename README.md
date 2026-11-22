@@ -21,7 +21,7 @@ src/common/         shared code, owned by Güney; ask before changing
   labels.py         REAL = 0, FAKE = 1 (FAKE is the positive class)
   preprocessing.py  canonical pipeline applied to every image
   data.py           dataset contract: DetectionDataset, FolderDataset, ManifestDataset
-  metrics.py        accuracy, precision, recall, F1, macro-F1, per-generator evaluation
+  metrics.py        accuracy, precision, recall, F1, macro-F1, ROC-AUC, per-generator evaluation
   shared_test.py    load, score and save the shared test set
   runtime.py        set_seed, get_device (CUDA > MPS > CPU)
   results.py        save_run / load_runs -> results/*.json
@@ -29,7 +29,7 @@ src/common/         shared code, owned by Güney; ask before changing
 src/models/<role>/  each student's own models and training code
 scripts/            data preparation (prepare_shared_test.py)
 tests/              unit tests for the shared code
-results/            one JSON per run (small, committed)
+results/            one JSON per run (small, committed); results/v1/ is a frozen snapshot
 splits/             train/val/test indices per dataset (committed, shared by everyone)
 ```
 
@@ -40,7 +40,7 @@ splits/             train/val/test indices per dataset (committed, shared by eve
 2. **Labels**: always `REAL = 0`, `FAKE = 1` from `src.common.labels`. Never hard-code another convention.
 3. **Splits**: always `src.common.splits.get_or_create_split(...)`. The first person to run it on a dataset commits
    `splits/<dataset>.json`; everyone else then gets the same indices.
-4. **Metrics**: always `src.common.metrics.evaluate(y_true, y_pred)`. Do not compute accuracy/F1 yourself. `f1` scores the FAKE class; on imbalanced data also report `macro_f1` (mean of FAKE and REAL F1).
+4. **Metrics**: always `src.common.metrics.evaluate(y_true, y_pred, scores=None)`. Do not compute accuracy/F1 yourself. `f1` scores the FAKE class; on imbalanced data also report `macro_f1` (mean of FAKE and REAL F1).
 5. **Results**: save every run with `src.common.results.save_run(...)`, so the group table is built from `results/`.
 6. **Seed**: call `set_seed(42)` at the start of every run.
 
@@ -95,13 +95,19 @@ from src.common.shared_test import load_shared_test, save_shared_test_run
 
 ds = load_shared_test(transform=my_eval_transform)   # images are already canonical
 y_pred = ...                                          # your 0/1 predictions, in the order of ds
+scores = ...                                          # optional: P(FAKE) per image, same order
 save_shared_test_run("student", "model", "train_dataset", ds.labels, y_pred,
-                     ds.generators, config, device)
+                     ds.generators, config, device, scores=scores)
 ```
 
 This writes `results/<student>__<model>__<train_dataset>__shared_test.json` with the overall metrics and a
 `by_generator` entry for each generator (its 1000 fakes against the same 999 reals). Overall is 9 fake : 1 real,
 so compare models on `macro_f1`, not `f1`. Image-only example: `src/models/image_only/eval_shared_test.py`.
+
+Please pass `scores` if your model gives a probability (CLIP and VQA can: the softmax or yes/no token
+probability for FAKE). Then every entry also gets `auc`. AUC needs no threshold: it is the chance that a random
+fake scores higher than a random real. It separates "cannot tell the classes apart" (AUC near 0.5) from
+"ranks them well, but the 0.5 threshold is in the wrong place" (high AUC, low macro_f1).
 
 To rebuild the set from the sources:
 

@@ -1,0 +1,82 @@
+{
+  "student": "guney",
+  "model": "resnet50",
+  "dataset": "tiny_genimage",
+  "split": "val",
+  "metrics": {
+    "accuracy": 0.95,
+    "precision": 0.9648760330578512,
+    "recall": 0.934,
+    "f1": 0.9491869918699187,
+    "macro_f1": 0.949987196722361,
+    "n": 2000,
+    "tp": 934,
+    "fp": 34,
+    "tn": 966,
+    "fn": 66
+  },
+  "config": {
+    "model": "resnet50",
+    "dataset": "tiny_genimage",
+    "data_root": "/Users/guneytepeli/data/hf_cache",
+    "epochs": 5,
+    "patience": 2,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "num_workers": 4,
+    "seed": 42,
+    "no_pretrained": false,
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 5,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.3746,
+        "val_f1": 0.8659,
+        "val_accuracy": 0.877,
+        "seconds": 389
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1584,
+        "val_f1": 0.9313,
+        "val_accuracy": 0.933,
+        "seconds": 375
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.07,
+        "val_f1": 0.9308,
+        "val_accuracy": 0.9335,
+        "seconds": 372
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0306,
+        "val_f1": 0.9461,
+        "val_accuracy": 0.947,
+        "seconds": 371
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0245,
+        "val_f1": 0.9492,
+        "val_accuracy": 0.95,
+        "seconds": 371
+      }
+    ],
+    "split_sizes": {
+      "train": 18000,
+      "val": 2000,
+      "test": 4000
+    }
+  },
+  "device": "mps",
+  "machine": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-22T12:26:41+00:00"
+}
