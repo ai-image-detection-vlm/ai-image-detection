@@ -1,0 +1,37 @@
+{
+  "student": "stu2",
+  "model": "clip",
+  "dataset": "elsa_d3_final24k",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.88525,
+    "precision": 0.8539274230592558,
+    "recall": 0.9295,
+    "f1": 0.8901125209480488,
+    "n": 4000,
+    "tp": 1859,
+    "fp": 318,
+    "tn": 1682,
+    "fn": 141
+  },
+  "config": {
+    "pretrained_id": "openai/clip-vit-base-patch16",
+    "method": "frozen_image_encoder_linear_probe",
+    "seed": 42,
+    "batch_size_features": 8,
+    "epochs": 20,
+    "learning_rate": 0.01,
+    "weight_decay": 0.01,
+    "best_epoch": 11,
+    "best_val_f1": 0.882583170254403,
+    "pilot": false,
+    "train_size": 18000,
+    "val_size": 2000,
+    "test_size": 4000,
+    "dataset_source_type": "manifest",
+    "cache_path": "/Users/nisaustun/.cache/cmpe460_stu2"
+  },
+  "device": "mps",
+  "machine": "macOS-15.1-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-23T04:30:59+00:00"
+}
