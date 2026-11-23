@@ -1,18 +1,18 @@
 {
   "student": "stu2",
   "model": "siglip",
-  "dataset": "elsa_d3_final24k",
+  "dataset": "elsa_d3_dedup_v1",
   "split": "test",
   "metrics": {
-    "accuracy": 0.9045,
-    "precision": 0.8769804287045666,
-    "recall": 0.941,
-    "f1": 0.9078630004823927,
-    "n": 4000,
-    "tp": 1882,
-    "fp": 264,
-    "tn": 1736,
-    "fn": 118
+    "accuracy": 0.9051020408163265,
+    "precision": 0.8738229755178908,
+    "recall": 0.9469387755102041,
+    "f1": 0.9089128305582762,
+    "n": 3920,
+    "tp": 1856,
+    "fp": 268,
+    "tn": 1692,
+    "fn": 104
   },
   "config": {
     "pretrained_id": "google/siglip-base-patch16-224",
@@ -22,16 +22,16 @@
     "epochs": 20,
     "learning_rate": 0.01,
     "weight_decay": 0.01,
-    "best_epoch": 16,
-    "best_val_f1": 0.9013254786450663,
+    "best_epoch": 17,
+    "best_val_f1": 0.898041185334003,
     "pilot": false,
-    "train_size": 18000,
-    "val_size": 2000,
-    "test_size": 4000,
+    "train_size": 17578,
+    "val_size": 1952,
+    "test_size": 3920,
     "dataset_source_type": "manifest",
     "cache_path": "/Users/nisaustun/.cache/cmpe460_stu2"
   },
   "device": "mps",
   "machine": "macOS-15.1-arm64-arm-64bit-Mach-O",
-  "timestamp": "2026-11-23T08:24:26+00:00"
+  "timestamp": "2026-11-23T10:24:58+00:00"
 }

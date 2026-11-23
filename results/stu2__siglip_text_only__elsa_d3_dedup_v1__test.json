@@ -1,0 +1,40 @@
+{
+  "student": "stu2",
+  "model": "siglip_text_only",
+  "dataset": "elsa_d3_dedup_v1",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.525765306122449,
+    "precision": 0.5193116634799235,
+    "recall": 0.6928571428571428,
+    "f1": 0.5936612021857923,
+    "n": 3920,
+    "tp": 1358,
+    "fp": 1257,
+    "tn": 703,
+    "fn": 602
+  },
+  "config": {
+    "method": "frozen_image_text_ablation_text_only_linear_probe",
+    "pretrained_id": "google/siglip-base-patch16-224",
+    "dataset": "elsa_d3_dedup_v1",
+    "seed": 42,
+    "image_batch_size": 8,
+    "text_batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.01,
+    "weight_decay": 0.01,
+    "best_epoch": 1,
+    "best_val_f1": 0.6002632733655111,
+    "feature_dim": 768,
+    "train_size": 17578,
+    "val_size": 1952,
+    "test_size": 3920,
+    "caption_field": "caption",
+    "text_only": true,
+    "test_manifest": "/Users/nisaustun/data/elsa_d3_dedup_v1/manifest_test.csv"
+  },
+  "device": "mps",
+  "machine": "macOS-15.1-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-23T10:35:04+00:00"
+}
