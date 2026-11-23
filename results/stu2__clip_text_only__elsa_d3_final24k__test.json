@@ -1,0 +1,40 @@
+{
+  "student": "stu2",
+  "model": "clip_text_only",
+  "dataset": "elsa_d3_final24k",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.51125,
+    "precision": 0.5095541401273885,
+    "recall": 0.6,
+    "f1": 0.5510907003444316,
+    "n": 4000,
+    "tp": 1200,
+    "fp": 1155,
+    "tn": 845,
+    "fn": 800
+  },
+  "config": {
+    "method": "frozen_image_text_ablation_text_only_linear_probe",
+    "pretrained_id": "openai/clip-vit-base-patch16",
+    "dataset": "elsa_d3_final24k",
+    "seed": 42,
+    "image_batch_size": 8,
+    "text_batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.01,
+    "weight_decay": 0.01,
+    "best_epoch": 1,
+    "best_val_f1": 0.5756756756756758,
+    "feature_dim": 512,
+    "train_size": 18000,
+    "val_size": 2000,
+    "test_size": 4000,
+    "caption_field": "caption",
+    "text_only": true,
+    "test_manifest": "/Users/nisaustun/data/elsa_d3_final24k/manifest_test.csv"
+  },
+  "device": "mps",
+  "machine": "macOS-15.1-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-23T09:20:33+00:00"
+}
