@@ -8,3 +8,5 @@ torch>=2.2
 #   transformers       (CLIP, BLIP, BLIP-2)
 #   datasets           (Hugging Face streaming: Tiny-GenImage, ELSA D3, Defactify)
 #   peft               (LoRA for BLIP-base and Qwen2-VL-2B)
+sentencepiece==0.2.3
+protobuf==7.36.2
