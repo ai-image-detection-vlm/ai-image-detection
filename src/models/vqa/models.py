@@ -1,4 +1,6 @@
-"""BLIP-base VQA used as a real/fake detector.
+"""BLIP-base VQA used as a real/fake detector, plus the shared LoRA helper and detector registry.
+
+Qwen2-VL-2B, the second VQA model, lives in qwen_vl.py and follows the same interface.
 
 Detection is posed as visual question answering: the model sees the image and
 the question "is this image real?" and answers "yes" (real) or "no" (fake).
@@ -41,9 +43,19 @@ class BLIPVQADetector(nn.Module):
     logits, so the three blocks are called directly here.
     """
 
-    def __init__(self, checkpoint: str = BLIP_VQA_ID, question: str = QUESTION):
+    # LoRA targets, by module name inside BLIP:
+    #   "qkv"   -> fused query/key/value projection of the 12 vision-encoder layers
+    #   "query" -> query projections of self- and cross-attention in the question encoder and answer decoder
+    #   "value" -> value projections of the same layers
+    # The vision encoder is included on purpose: generation traces are low-level pixel
+    # patterns, and a frozen vision encoder pretrained on captioning may not expose them.
+    lora_targets = ["qkv", "query", "value"]
+    backbone_attr = "blip"  # the attribute add_lora wraps; also the prefix of checkpoint keys
+
+    def __init__(self, checkpoint: str = BLIP_VQA_ID, question: str = QUESTION, dtype: torch.dtype = torch.float32):
         super().__init__()
-        self.blip = BlipForQuestionAnswering.from_pretrained(checkpoint)
+        self.question = question
+        self.blip = BlipForQuestionAnswering.from_pretrained(checkpoint, dtype=dtype)
         self.processor = BlipProcessor.from_pretrained(checkpoint)
         tok = self.processor.tokenizer
 
@@ -87,29 +99,27 @@ class BLIPVQADetector(nn.Module):
 
         return vocab_logits[:, self.answer_ids]  # (B, 2): [REAL ("yes"), FAKE ("no")]
 
-
-# LoRA targets, by module name inside BLIP:
-#   "qkv"   -> fused query/key/value projection of the 12 vision-encoder layers
-#   "query" -> query projections of self- and cross-attention in the question encoder and answer decoder
-#   "value" -> value projections of the same layers
-# The vision encoder is included on purpose: generation traces are low-level pixel
-# patterns, and a frozen vision encoder pretrained on captioning may not expose them.
-LORA_TARGETS = ["qkv", "query", "value"]
+    def make_transform(self, train: bool) -> "BlipTransform":
+        return BlipTransform(self.processor, train)
 
 
-def add_lora(model: BLIPVQADetector, r: int = 8, alpha: int = 16, dropout: float = 0.05) -> BLIPVQADetector:
-    """Freeze every BLIP weight and add trainable low-rank adapters (LoRA).
+def add_lora(model: nn.Module, r: int = 8, alpha: int = 16, dropout: float = 0.05) -> nn.Module:
+    """Freeze every pretrained weight of a detector and add trainable low-rank adapters (LoRA).
 
     LoRA keeps a frozen weight W and learns W + (alpha / r) * B @ A, where A and B
-    are thin matrices of rank r. Only A and B are trained (1.47M of 362.7M
-    weights, 0.41%, with r=8), so the optimizer state stays small and the pretrained
-    knowledge is not overwritten.
+    are thin matrices of rank r. Only A and B are trained (BLIP-base: 1.47M of
+    362.7M weights, 0.41%, with r=8), so the optimizer state stays small and the
+    pretrained knowledge is not overwritten.
+
+    Each detector names its own targets (`lora_targets`) and the attribute that
+    holds the Hugging Face model (`backbone_attr`), so both VQA models get LoRA
+    in the same places: the fused vision qkv and the language-side query/value.
     """
     from peft import LoraConfig, get_peft_model
 
     config = LoraConfig(r=r, lora_alpha=alpha, lora_dropout=dropout,
-                        target_modules=LORA_TARGETS, bias="none")
-    model.blip = get_peft_model(model.blip, config)
+                        target_modules=model.lora_targets, bias="none")
+    setattr(model, model.backbone_attr, get_peft_model(getattr(model, model.backbone_attr), config))
     return model
 
 
@@ -130,3 +140,16 @@ class BlipTransform:
         if self.train and random.random() < 0.5:
             img = ImageOps.mirror(img)
         return self.image_processor(img, return_tensors="pt").pixel_values[0]
+
+
+def build_detector(name: str, dtype: torch.dtype = torch.float32) -> nn.Module:
+    """Detector by name; both return (B, 2) logits [REAL, FAKE] from model(pixel_values)."""
+    if name == "blip_vqa_base":
+        return BLIPVQADetector(dtype=dtype)
+    if name == "qwen2_vl_2b":
+        from .qwen_vl import QwenVLDetector  # imported here so BLIP runs without Qwen's processor deps
+        return QwenVLDetector(dtype=dtype)
+    raise ValueError(f"unknown model {name!r}; expected 'blip_vqa_base' or 'qwen2_vl_2b'")
+
+
+DETECTOR_NAMES = ["blip_vqa_base", "qwen2_vl_2b"]
