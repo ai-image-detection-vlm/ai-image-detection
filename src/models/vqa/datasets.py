@@ -7,7 +7,7 @@ transform) and the official test split. splits.py then picks the indices.
 
 from pathlib import Path
 
-from src.common.data import HFImageDataset
+from src.common.data import HFImageDataset, ManifestDataset
 
 DEFACTIFY_ID = "Rajarshi-Roy-research/Defactify_Image_Dataset"
 
@@ -47,4 +47,24 @@ def load_defactify(root, transform_train, transform_eval):
     )
 
 
-LOADERS = {"defactify": load_defactify}
+def _artifact_view(manifest, transform):
+    ds = ManifestDataset(manifest, transform=transform)
+    ds.groups = ds.generators  # train.py reads `groups` for the per-generator test metrics
+    return ds
+
+
+def load_artifact(root, transform_train, transform_eval):
+    """Balanced ArtiFact subset made by prepare_artifact_subset.py and unzipped to `root`.
+
+    20,000 real images (10 sources, about 2,000 each) and 20,000 fake images
+    (25 generators, 800 each), all 200x200 JPEG. ArtiFact has no official test
+    split, so splits.py cuts 80/10/10 and caps it: 2,000 test and 10,000
+    train + val images per class.
+    """
+    manifest = Path(root).expanduser() / "manifest.csv"
+    if not manifest.exists():
+        raise FileNotFoundError(f"{manifest} not found; unzip artifact_subset.zip from Kaggle into {root}")
+    return _artifact_view(manifest, transform_train), _artifact_view(manifest, transform_eval), None
+
+
+LOADERS = {"defactify": load_defactify, "artifact": load_artifact}
