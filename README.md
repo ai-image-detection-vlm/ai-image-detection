@@ -29,7 +29,8 @@ src/common/         shared code, owned by Güney; ask before changing
 src/models/<role>/  each student's own models and training code
 scripts/            data preparation (prepare_shared_test.py)
 tests/              unit tests for the shared code
-results/            one JSON per run (small, committed); results/v1/ is a frozen snapshot
+results/            one JSON per run (small, committed); results/v1/ and results/v2/ are frozen
+                    image-only snapshots (results/v2/RESULTS_v2.md summarizes the v2 runs)
 splits/             train/val/test indices per dataset (committed, shared by everyone)
 ```
 
@@ -120,6 +121,44 @@ python -m scripts.prepare_shared_test --synthbuster-dir ~/data/synthbuster --rai
 ```
 
 The RAISE TIFFs are downloaded, preprocessed and deleted one by one, so the originals never fill the disk.
+
+## Reproducing the image-only results
+
+Run from the repo root. Each training run writes `checkpoints/guney__<run>__<dataset>.pt` (not committed)
+and `results/guney__<run>__<dataset>__{val,test}.json`; each shared-test run writes
+`results/guney__<run>__<dataset>__shared_test[_jpeg<q>].json`. `<run>` is the model name, plus `-<tag>`
+when `--tag` is given. Defaults: AdamW lr 1e-4, weight decay 1e-4, batch 32, at most 5 epochs,
+patience 2, seed 42.
+
+Data: CIFAKE from Kaggle, unzipped as `~/data/cifake/{train,test}/{REAL,FAKE}`. Tiny-GenImage is downloaded
+from the Hugging Face Hub (`TheKernel01/Tiny-GenImage`, about 8.4 GB) into the `--data-root` cache;
+the report used revision `89c4fe9efd0ebc7ce5c7641ef57d578ccd639c69`.
+
+v1, the four main runs (`--model resnet50|vit_b_16`, `--dataset cifake|tiny_genimage`):
+
+```bash
+python -m src.models.image_only.train --model resnet50 --dataset cifake --data-root ~/data/cifake
+python -m src.models.image_only.train --model resnet50 --dataset tiny_genimage --data-root ~/data/hf_cache
+python -m src.models.image_only.eval_shared_test --model resnet50 --dataset tiny_genimage
+```
+
+v2, the additional experiments (Tiny-GenImage; evaluate each one with the same `--tag`):
+
+```bash
+# seeds 1 and 2
+python -m src.models.image_only.train --model vit_b_16 --dataset tiny_genimage --data-root ~/data/hf_cache --seed 1 --tag seed1
+# ViT linear probe: frozen backbone, only the head is trained
+python -m src.models.image_only.train --model vit_b_16 --dataset tiny_genimage --data-root ~/data/hf_cache --freeze-backbone --lr 1e-3 --tag probe
+# leave one generator out (Midjourney, SD15 or GLIDE)
+python -m src.models.image_only.train --model resnet50 --dataset tiny_genimage --data-root ~/data/hf_cache --exclude-generator Midjourney --tag no-Midjourney
+python -m src.models.image_only.eval_shared_test --model resnet50 --dataset tiny_genimage --tag no-Midjourney
+# JPEG robustness: re-compress the shared test at quality 75, 50 or 30 (no retraining)
+python -m src.models.image_only.eval_shared_test --model resnet50 --dataset tiny_genimage --jpeg-quality 50
+```
+
+Grad-CAM grids (exploratory, not used in the report):
+`python -m src.models.image_only.gradcam --model resnet50 --dataset tiny_genimage`.
+Runs were made on an Apple M1 Pro (PyTorch MPS); `src.common.runtime.get_device` picks CUDA, MPS or CPU.
 
 ## Rules
 

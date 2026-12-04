@@ -11,6 +11,10 @@ checkpoints/
 *.bin
 *.zip
 
+# Local-only outputs: Grad-CAM images (~5 MB each) and per-image score files
+results/figures/
+results/scores/
+
 # Secrets
 .env
 kaggle.json
