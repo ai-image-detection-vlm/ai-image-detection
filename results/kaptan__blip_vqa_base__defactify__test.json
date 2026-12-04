@@ -14,6 +14,7 @@
     "fp": 17,
     "tn": 1983,
     "fn": 228,
+    "auc": 0.9880585,
     "by_generator": {
       "dalle3": {
         "accuracy": 0.9826086956521739,
@@ -25,7 +26,8 @@
         "tp": 390,
         "fp": 17,
         "tn": 1983,
-        "fn": 25
+        "fn": 25,
+        "auc": 0.9938289156626506
       },
       "midjourney": {
         "accuracy": 0.9610443431413178,
@@ -37,7 +39,8 @@
         "tp": 336,
         "fp": 17,
         "tn": 1983,
-        "fn": 77
+        "fn": 77,
+        "auc": 0.9733292978208232
       },
       "sd21": {
         "accuracy": 0.9712716518800169,
@@ -49,7 +52,8 @@
         "tp": 316,
         "fp": 17,
         "tn": 1983,
-        "fn": 51
+        "fn": 51,
+        "auc": 0.9844155313351499
       },
       "sd3": {
         "accuracy": 0.9716516023007395,
@@ -61,7 +65,8 @@
         "tp": 382,
         "fp": 17,
         "tn": 1983,
-        "fn": 52
+        "fn": 52,
+        "auc": 0.9924400921658986
       },
       "sdxl": {
         "accuracy": 0.9831294812315479,
@@ -73,7 +78,8 @@
         "tp": 348,
         "fp": 17,
         "tn": 1983,
-        "fn": 23
+        "fn": 23,
+        "auc": 0.996478436657682
       }
     }
   },
@@ -128,7 +134,8 @@
       "test": 4000
     },
     "question": "is this image real?",
-    "selection_metric": "val macro_f1"
+    "selection_metric": "val macro_f1",
+    "auc_rescored": "AUC added later from the saved checkpoint by rescore_auc.py; all other metrics re-predicted and identical"
   },
   "device": "mps",
   "machine": "macOS-26.6.2-arm64-arm-64bit",

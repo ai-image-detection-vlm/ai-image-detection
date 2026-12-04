@@ -13,7 +13,8 @@
     "tp": 995,
     "fp": 8,
     "tn": 692,
-    "fn": 5
+    "fn": 5,
+    "auc": 0.9990857142857142
   },
   "config": {
     "dataset": "defactify",
@@ -66,7 +67,8 @@
       "test": 4000
     },
     "question": "is this image real?",
-    "selection_metric": "val macro_f1"
+    "selection_metric": "val macro_f1",
+    "auc_rescored": "AUC added later from the saved checkpoint by rescore_auc.py; all other metrics re-predicted and identical"
   },
   "device": "mps",
   "machine": "macOS-26.6.2-arm64-arm-64bit",
