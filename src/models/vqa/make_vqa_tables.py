@@ -8,7 +8,8 @@ Numbers are never typed by hand, so re-running after a new result keeps the repo
 in sync with the repo.
 
 Style follows the group's Overleaf project: booktabs rules, [htbp], \\small/\\footnotesize,
-accuracy and recall in percent (3 / 2 decimals), macro-F1 and ROC-AUC with 4 decimals.
+accuracy and recall in percent (3 / 2 decimals), F1, macro-F1 and ROC-AUC with 4 decimals.
+F1 is the FAKE-class F1 (`f1` in the JSONs), the column the course's result table asks for.
 """
 
 import argparse
@@ -78,7 +79,7 @@ def config_table() -> str:
         r"Model input & $384\times384$ (resized from 224) & $224\times224$, 64 image tokens \\",
         r"LoRA targets & vision \texttt{qkv}; text \texttt{query}, \texttt{value} & vision \texttt{qkv}; LM \texttt{q\_proj}, \texttt{v\_proj} \\",
         r"Precision & float32 & bfloat16, gradient checkpointing \\",
-        f"Epoch time, Defactify / ArtiFact & {epoch_min[b, 'defactify']:.0f} / {epoch_min[b, 'artifact']:.0f} min"
+        f"Epoch time (median), Defactify / ArtiFact & {epoch_min[b, 'defactify']:.0f} / {epoch_min[b, 'artifact']:.0f} min"
         f" & {epoch_min[q, 'defactify']:.0f} / {epoch_min[q, 'artifact']:.0f} min \\\\",
         r"\midrule",
         f"LoRA & \\multicolumn{{2}}{{l}}{{$r={c[b]['lora_r']}$, $\\alpha={c[b]['lora_alpha']}$, dropout {c[b]['lora_dropout']}}} \\\\",
@@ -102,10 +103,12 @@ def indomain_table() -> str:
         test_set = "Defactify" if "zeroshot" in stem else train.split("/ ")[1]
         best = "--" if "zeroshot" in stem else str(cfg["best_epoch"])
         rows.append(f"{mname} & {train} & {test_set} & {best} & {m['n']:,} & {pct(m['accuracy'])} & "
-                    f"{f4(m['macro_f1'])} & {f4(m.get('auc'))} \\\\")
+                    f"{f4(m['f1'])} & {f4(m['macro_f1'])} & {f4(m.get('auc'))} \\\\")
     return table("tab:vqaindomain", "VQA held-out results on the own test split of each dataset (2,000 REAL, 2,000 FAKE). "
-                 "Zero-shot rows are the pretrained models without adaptation, scored on the Defactify test split.",
-                 "lllrrrrr", r"Model & Training & Test set & Best epoch & Test $n$ & Acc. (\%) & Macro-F1 & ROC-AUC",
+                 "Zero-shot rows are the pretrained models without adaptation, scored on the Defactify test split. "
+                 "F1 is computed for the FAKE class.",
+                 "lllrrrrrr",
+                 r"Model & Training & Test set & Best epoch & Test $n$ & Acc. (\%) & F1 & Macro-F1 & ROC-AUC",
                  rows, size="footnotesize", extra="\\setlength{\\tabcolsep}{4pt}\n")
 
 
@@ -115,10 +118,11 @@ def shared_table() -> str:
         m = load(f"{stem}__shared_test")["metrics"]
         fake_rec = m["tp"] / (m["tp"] + m["fn"])
         real_rec = m["tn"] / (m["tn"] + m["fp"])
-        rows.append(f"{mname} & {train} & {pct(m['accuracy'])} & {f4(m['macro_f1'])} & {f4(m.get('auc'))} & "
-                    f"{pct(fake_rec, 2)} & {pct(real_rec, 2)} \\\\")
-    return table("tab:vqashared", "Shared benchmark ($n=9,999$) of the VQA detectors; class recalls in \\%.",
-                 "llrrrrr", r"Model & Training & Acc. (\%) & Macro-F1 & ROC-AUC & FAKE rec. & REAL rec.",
+        rows.append(f"{mname} & {train} & {pct(m['accuracy'])} & {f4(m['f1'])} & {f4(m['macro_f1'])} & "
+                    f"{f4(m.get('auc'))} & {pct(fake_rec, 2)} & {pct(real_rec, 2)} \\\\")
+    return table("tab:vqashared", "Shared benchmark ($n=9,999$) of the VQA detectors; "
+                 "F1 is computed for the FAKE class, class recalls in \\%.",
+                 "llrrrrrr", r"Model & Training & Acc. (\%) & F1 & Macro-F1 & ROC-AUC & FAKE rec. & REAL rec.",
                  rows, size="footnotesize", extra="\\setlength{\\tabcolsep}{3.5pt}\n")
 
 
