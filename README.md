@@ -27,6 +27,7 @@ src/common/         shared code, owned by Güney; ask before changing
   results.py        save_run / load_runs -> results/*.json
   splits.py         the group split rule -> splits/<dataset>.json
 src/models/<role>/  each student's own models and training code
+  vqa/make_vqa_tables.py  builds the VQA LaTeX tables of the report from results/*.json
 scripts/            data preparation (prepare_shared_test.py)
 tests/              unit tests for the shared code
 results/            one JSON per run (small, committed); results/v1/ is a frozen snapshot
@@ -120,6 +121,17 @@ python -m scripts.prepare_shared_test --synthbuster-dir ~/data/synthbuster --rai
 ```
 
 The RAISE TIFFs are downloaded, preprocessed and deleted one by one, so the originals never fill the disk.
+
+## Report tables
+
+The VQA tables in the report are generated from `results/*.json`, not typed by hand. To rebuild them:
+
+```bash
+python -m src.models.vqa.make_vqa_tables --out-dir tables
+```
+
+This prints all tables and, with `--out-dir`, also writes one `.tex` file per table (`vqa_config`, `vqa_indomain`,
+`vqa_shared`, `vqa_confusion`, `vqa_generators`). It uses only the standard library.
 
 ## Rules
 
