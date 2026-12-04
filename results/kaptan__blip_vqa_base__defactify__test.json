@@ -1,0 +1,143 @@
+{
+  "student": "kaptan",
+  "model": "blip_vqa_base",
+  "dataset": "defactify",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.93875,
+    "precision": 0.9904974846282839,
+    "recall": 0.886,
+    "f1": 0.9353391396146742,
+    "macro_f1": 0.9385790924860358,
+    "n": 4000,
+    "tp": 1772,
+    "fp": 17,
+    "tn": 1983,
+    "fn": 228,
+    "auc": 0.9880585,
+    "by_generator": {
+      "dalle3": {
+        "accuracy": 0.9826086956521739,
+        "precision": 0.9582309582309583,
+        "recall": 0.9397590361445783,
+        "f1": 0.9489051094890512,
+        "macro_f1": 0.9692130337864417,
+        "n": 2415,
+        "tp": 390,
+        "fp": 17,
+        "tn": 1983,
+        "fn": 25,
+        "auc": 0.9938289156626506
+      },
+      "midjourney": {
+        "accuracy": 0.9610443431413178,
+        "precision": 0.9518413597733711,
+        "recall": 0.8135593220338984,
+        "f1": 0.8772845953002611,
+        "macro_f1": 0.9270659429703276,
+        "n": 2413,
+        "tp": 336,
+        "fp": 17,
+        "tn": 1983,
+        "fn": 77,
+        "auc": 0.9733292978208232
+      },
+      "sd21": {
+        "accuracy": 0.9712716518800169,
+        "precision": 0.948948948948949,
+        "recall": 0.8610354223433242,
+        "f1": 0.9028571428571429,
+        "macro_f1": 0.9430002124796374,
+        "n": 2367,
+        "tp": 316,
+        "fp": 17,
+        "tn": 1983,
+        "fn": 51,
+        "auc": 0.9844155313351499
+      },
+      "sd3": {
+        "accuracy": 0.9716516023007395,
+        "precision": 0.9573934837092731,
+        "recall": 0.880184331797235,
+        "f1": 0.9171668667466987,
+        "macro_f1": 0.9500332474997434,
+        "n": 2434,
+        "tp": 382,
+        "fp": 17,
+        "tn": 1983,
+        "fn": 52,
+        "auc": 0.9924400921658986
+      },
+      "sdxl": {
+        "accuracy": 0.9831294812315479,
+        "precision": 0.9534246575342465,
+        "recall": 0.9380053908355795,
+        "f1": 0.9456521739130436,
+        "macro_f1": 0.9678335757233716,
+        "n": 2371,
+        "tp": 348,
+        "fp": 17,
+        "tn": 1983,
+        "fn": 23,
+        "auc": 0.996478436657682
+      }
+    }
+  },
+  "config": {
+    "dataset": "defactify",
+    "data_root": "/Users/nisanurkaptan/data/defactify",
+    "epochs": 3,
+    "patience": 2,
+    "batch_size": 8,
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "num_workers": 4,
+    "seed": 42,
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 3,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1114,
+        "val_macro_f1": 0.9687,
+        "val_f1": 0.9734,
+        "val_accuracy": 0.9694,
+        "seconds": 2555
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.0252,
+        "val_macro_f1": 0.9909,
+        "val_f1": 0.9925,
+        "val_accuracy": 0.9912,
+        "seconds": 2476
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0077,
+        "val_macro_f1": 0.9921,
+        "val_f1": 0.9935,
+        "val_accuracy": 0.9924,
+        "seconds": 2711
+      }
+    ],
+    "split_sizes": {
+      "train": 15300,
+      "val": 1700,
+      "test": 4000
+    },
+    "question": "is this image real?",
+    "selection_metric": "val macro_f1",
+    "auc_rescored": "AUC added later from the saved checkpoint by rescore_auc.py; all other metrics re-predicted and identical"
+  },
+  "device": "mps",
+  "machine": "macOS-26.6.2-arm64-arm-64bit",
+  "timestamp": "2026-11-22T17:47:14+00:00"
+}

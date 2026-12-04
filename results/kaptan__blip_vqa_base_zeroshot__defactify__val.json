@@ -1,0 +1,50 @@
+{
+  "student": "kaptan",
+  "model": "blip_vqa_base_zeroshot",
+  "dataset": "defactify",
+  "split": "val",
+  "metrics": {
+    "accuracy": 0.5217647058823529,
+    "precision": 0.84,
+    "recall": 0.231,
+    "f1": 0.3623529411764706,
+    "macro_f1": 0.48988235294117644,
+    "n": 1700,
+    "tp": 231,
+    "fp": 44,
+    "tn": 656,
+    "fn": 769,
+    "auc": 0.6393585714285714
+  },
+  "config": {
+    "dataset": "defactify",
+    "data_root": "/Users/nisanurkaptan/data/defactify",
+    "epochs": 0,
+    "patience": 2,
+    "batch_size": 8,
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "num_workers": 4,
+    "seed": 42,
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 0,
+    "history": [],
+    "split_sizes": {
+      "train": 15300,
+      "val": 1700,
+      "test": 4000
+    },
+    "question": "is this image real?",
+    "selection_metric": "val macro_f1"
+  },
+  "device": "mps",
+  "machine": "macOS-26.6.2-arm64-arm-64bit",
+  "timestamp": "2026-11-22T18:26:26+00:00"
+}
