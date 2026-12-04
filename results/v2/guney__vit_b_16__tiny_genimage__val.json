@@ -1,0 +1,82 @@
+{
+  "student": "guney",
+  "model": "vit_b_16",
+  "dataset": "tiny_genimage",
+  "split": "val",
+  "metrics": {
+    "accuracy": 0.9005,
+    "precision": 0.8985074626865671,
+    "recall": 0.903,
+    "f1": 0.9007481296758104,
+    "macro_f1": 0.9004993781211132,
+    "n": 2000,
+    "tp": 903,
+    "fp": 102,
+    "tn": 898,
+    "fn": 97
+  },
+  "config": {
+    "model": "vit_b_16",
+    "dataset": "tiny_genimage",
+    "data_root": "/Users/guneytepeli/data/hf_cache",
+    "epochs": 5,
+    "patience": 2,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "num_workers": 4,
+    "seed": 42,
+    "no_pretrained": false,
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 5,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.4359,
+        "val_f1": 0.8449,
+        "val_accuracy": 0.842,
+        "seconds": 1053
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.262,
+        "val_f1": 0.868,
+        "val_accuracy": 0.868,
+        "seconds": 1040
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1092,
+        "val_f1": 0.8828,
+        "val_accuracy": 0.884,
+        "seconds": 1035
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0198,
+        "val_f1": 0.8975,
+        "val_accuracy": 0.898,
+        "seconds": 1029
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0038,
+        "val_f1": 0.9007,
+        "val_accuracy": 0.9005,
+        "seconds": 1093
+      }
+    ],
+    "split_sizes": {
+      "train": 18000,
+      "val": 2000,
+      "test": 4000
+    }
+  },
+  "device": "mps",
+  "machine": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-22T13:58:24+00:00"
+}

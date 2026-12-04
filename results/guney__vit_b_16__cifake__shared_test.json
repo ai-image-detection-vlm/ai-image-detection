@@ -138,9 +138,10 @@
   "config": {
     "checkpoint": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints/guney__vit_b_16__cifake.pt",
     "n": 9999,
-    "batch_size": 64
+    "batch_size": 64,
+    "jpeg_quality": null
   },
   "device": "mps",
   "machine": "macOS-15.6-arm64-arm-64bit-Mach-O",
-  "timestamp": "2026-11-22T14:40:48+00:00"
+  "timestamp": "2026-11-23T09:16:27+00:00"
 }

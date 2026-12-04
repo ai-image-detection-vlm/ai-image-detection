@@ -1,0 +1,86 @@
+{
+  "student": "guney",
+  "model": "resnet50-no-SD15",
+  "dataset": "tiny_genimage",
+  "split": "val",
+  "metrics": {
+    "accuracy": 0.9488095238095238,
+    "precision": 0.9654320987654321,
+    "recall": 0.930952380952381,
+    "f1": 0.9478787878787879,
+    "macro_f1": 0.9487931951089846,
+    "n": 1680,
+    "tp": 782,
+    "fp": 28,
+    "tn": 812,
+    "fn": 58,
+    "auc": 0.98796768707483
+  },
+  "config": {
+    "model": "resnet50",
+    "dataset": "tiny_genimage",
+    "data_root": "/Users/guneytepeli/data/hf_cache",
+    "epochs": 5,
+    "patience": 2,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "num_workers": 4,
+    "seed": 42,
+    "no_pretrained": false,
+    "freeze_backbone": false,
+    "exclude_generator": "SD15",
+    "tag": "no-SD15",
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 4,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.3853,
+        "val_f1": 0.9116,
+        "val_accuracy": 0.9131,
+        "seconds": 340
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1506,
+        "val_f1": 0.933,
+        "val_accuracy": 0.9357,
+        "seconds": 326
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0618,
+        "val_f1": 0.925,
+        "val_accuracy": 0.9286,
+        "seconds": 324
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0297,
+        "val_f1": 0.9479,
+        "val_accuracy": 0.9488,
+        "seconds": 323
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0198,
+        "val_f1": 0.946,
+        "val_accuracy": 0.9464,
+        "seconds": 324
+      }
+    ],
+    "split_sizes": {
+      "train": 15420,
+      "val": 1680,
+      "test": 4000
+    }
+  },
+  "device": "mps",
+  "machine": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-23T00:24:03+00:00"
+}
