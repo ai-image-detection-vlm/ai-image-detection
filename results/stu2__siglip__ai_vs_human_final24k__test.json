@@ -1,0 +1,37 @@
+{
+  "student": "stu2",
+  "model": "siglip",
+  "dataset": "ai_vs_human_final24k",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.97975,
+    "precision": 0.9824032176973353,
+    "recall": 0.977,
+    "f1": 0.9796941589370769,
+    "n": 4000,
+    "tp": 1954,
+    "fp": 35,
+    "tn": 1965,
+    "fn": 46
+  },
+  "config": {
+    "pretrained_id": "google/siglip-base-patch16-224",
+    "method": "frozen_image_encoder_linear_probe",
+    "seed": 42,
+    "batch_size_features": 8,
+    "epochs": 20,
+    "learning_rate": 0.01,
+    "weight_decay": 0.01,
+    "best_epoch": 19,
+    "best_val_f1": 0.9820717131474104,
+    "pilot": false,
+    "train_size": 18000,
+    "val_size": 2000,
+    "test_size": 4000,
+    "dataset_source_type": "manifest",
+    "cache_path": "/Users/nisaustun/.cache/cmpe460_stu2"
+  },
+  "device": "mps",
+  "machine": "macOS-15.1-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-22T19:03:05+00:00"
+}
