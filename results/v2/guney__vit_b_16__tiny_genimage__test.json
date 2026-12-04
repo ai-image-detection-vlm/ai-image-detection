@@ -1,0 +1,82 @@
+{
+  "student": "guney",
+  "model": "vit_b_16",
+  "dataset": "tiny_genimage",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.8945,
+    "precision": 0.8921471172962226,
+    "recall": 0.8975,
+    "f1": 0.8948155533399801,
+    "macro_f1": 0.8944990504914544,
+    "n": 4000,
+    "tp": 1795,
+    "fp": 217,
+    "tn": 1783,
+    "fn": 205
+  },
+  "config": {
+    "model": "vit_b_16",
+    "dataset": "tiny_genimage",
+    "data_root": "/Users/guneytepeli/data/hf_cache",
+    "epochs": 5,
+    "patience": 2,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "num_workers": 4,
+    "seed": 42,
+    "no_pretrained": false,
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 5,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.4359,
+        "val_f1": 0.8449,
+        "val_accuracy": 0.842,
+        "seconds": 1053
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.262,
+        "val_f1": 0.868,
+        "val_accuracy": 0.868,
+        "seconds": 1040
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1092,
+        "val_f1": 0.8828,
+        "val_accuracy": 0.884,
+        "seconds": 1035
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0198,
+        "val_f1": 0.8975,
+        "val_accuracy": 0.898,
+        "seconds": 1029
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0038,
+        "val_f1": 0.9007,
+        "val_accuracy": 0.9005,
+        "seconds": 1093
+      }
+    ],
+    "split_sizes": {
+      "train": 18000,
+      "val": 2000,
+      "test": 4000
+    }
+  },
+  "device": "mps",
+  "machine": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-22T13:58:24+00:00"
+}

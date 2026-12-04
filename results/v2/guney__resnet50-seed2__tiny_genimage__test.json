@@ -1,0 +1,179 @@
+{
+  "student": "guney",
+  "model": "resnet50-seed2",
+  "dataset": "tiny_genimage",
+  "split": "test",
+  "metrics": {
+    "accuracy": 0.93675,
+    "precision": 0.9409389197375063,
+    "recall": 0.932,
+    "f1": 0.9364481286109018,
+    "macro_f1": 0.9367485728896758,
+    "n": 4000,
+    "tp": 1864,
+    "fp": 117,
+    "tn": 1883,
+    "fn": 136,
+    "auc": 0.98521025,
+    "by_generator": {
+      "ADM": {
+        "accuracy": 0.9453671328671329,
+        "precision": 0.7052896725440806,
+        "recall": 0.9722222222222222,
+        "f1": 0.8175182481751825,
+        "macro_f1": 0.8926964152723766,
+        "n": 2288,
+        "tp": 280,
+        "fp": 117,
+        "tn": 1883,
+        "fn": 8,
+        "auc": 0.9935121527777778
+      },
+      "BigGAN": {
+        "accuracy": 0.9483136224266316,
+        "precision": 0.706766917293233,
+        "recall": 0.9964664310954063,
+        "f1": 0.8269794721407624,
+        "macro_f1": 0.8982992108386613,
+        "n": 2283,
+        "tp": 282,
+        "fp": 117,
+        "tn": 1883,
+        "fn": 1,
+        "auc": 0.9980106007067138
+      },
+      "GLIDE": {
+        "accuracy": 0.9470922606034106,
+        "precision": 0.7075,
+        "recall": 0.9860627177700348,
+        "f1": 0.8238719068413392,
+        "macro_f1": 0.8963712505649968,
+        "n": 2287,
+        "tp": 283,
+        "fp": 117,
+        "tn": 1883,
+        "fn": 4,
+        "auc": 0.9958867595818816
+      },
+      "Midjourney": {
+        "accuracy": 0.9264770240700219,
+        "precision": 0.6666666666666666,
+        "recall": 0.8210526315789474,
+        "f1": 0.7358490566037735,
+        "macro_f1": 0.8465722151346269,
+        "n": 2285,
+        "tp": 234,
+        "fp": 117,
+        "tn": 1883,
+        "fn": 51,
+        "auc": 0.9616280701754386
+      },
+      "SD15": {
+        "accuracy": 0.9391418563922942,
+        "precision": 0.6912928759894459,
+        "recall": 0.9225352112676056,
+        "f1": 0.7903469079939667,
+        "macro_f1": 0.8773757587344992,
+        "n": 2284,
+        "tp": 262,
+        "fp": 117,
+        "tn": 1883,
+        "fn": 22,
+        "auc": 0.9842059859154929
+      },
+      "VQDM": {
+        "accuracy": 0.9362166885102665,
+        "precision": 0.6896551724137931,
+        "recall": 0.8996539792387543,
+        "f1": 0.7807807807807808,
+        "macro_f1": 0.8717298586930489,
+        "n": 2289,
+        "tp": 260,
+        "fp": 117,
+        "tn": 1883,
+        "fn": 29,
+        "auc": 0.981961937716263
+      },
+      "Wukong": {
+        "accuracy": 0.9395796847635727,
+        "precision": 0.6921052631578948,
+        "recall": 0.926056338028169,
+        "f1": 0.7921686746987951,
+        "macro_f1": 0.8784101570215287,
+        "n": 2284,
+        "tp": 263,
+        "fp": 117,
+        "tn": 1883,
+        "fn": 21,
+        "auc": 0.9812218309859155
+      }
+    }
+  },
+  "config": {
+    "model": "resnet50",
+    "dataset": "tiny_genimage",
+    "data_root": "/Users/guneytepeli/data/hf_cache",
+    "epochs": 5,
+    "patience": 2,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "num_workers": 4,
+    "seed": 2,
+    "no_pretrained": false,
+    "freeze_backbone": false,
+    "exclude_generator": null,
+    "tag": "seed2",
+    "max_train_batches": null,
+    "max_eval_batches": null,
+    "splits_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/splits",
+    "results_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/results",
+    "checkpoint_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints",
+    "best_epoch": 4,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.3557,
+        "val_f1": 0.9056,
+        "val_accuracy": 0.908,
+        "seconds": 391
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.152,
+        "val_f1": 0.9304,
+        "val_accuracy": 0.9325,
+        "seconds": 380
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0633,
+        "val_f1": 0.9392,
+        "val_accuracy": 0.9395,
+        "seconds": 378
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.029,
+        "val_f1": 0.9484,
+        "val_accuracy": 0.949,
+        "seconds": 373
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.02,
+        "val_f1": 0.9454,
+        "val_accuracy": 0.9465,
+        "seconds": 377
+      }
+    ],
+    "split_sizes": {
+      "train": 18000,
+      "val": 2000,
+      "test": 4000
+    }
+  },
+  "device": "mps",
+  "machine": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-11-23T02:04:01+00:00"
+}
