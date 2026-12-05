@@ -27,6 +27,7 @@ src/common/         shared code, owned by Güney; ask before changing
   results.py        save_run / load_runs -> results/*.json
   splits.py         the group split rule -> splits/<dataset>.json
 src/models/<role>/  each student's own models and training code
+  vqa/make_vqa_tables.py  builds the VQA LaTeX tables of the report from results/*.json
 scripts/            data preparation (prepare_shared_test.py)
 tests/              unit tests for the shared code
 results/            one JSON per run (small, committed); results/v1/ and results/v2/ are frozen
@@ -159,6 +160,17 @@ python -m src.models.image_only.eval_shared_test --model resnet50 --dataset tiny
 Grad-CAM grids (exploratory, not used in the report):
 `python -m src.models.image_only.gradcam --model resnet50 --dataset tiny_genimage`.
 Runs were made on an Apple M1 Pro (PyTorch MPS); `src.common.runtime.get_device` picks CUDA, MPS or CPU.
+
+## Report tables
+
+The VQA tables in the report are generated from `results/*.json`, not typed by hand. To rebuild them:
+
+```bash
+python -m src.models.vqa.make_vqa_tables --out-dir tables
+```
+
+This prints all tables and, with `--out-dir`, also writes one `.tex` file per table (`vqa_config`, `vqa_indomain`,
+`vqa_shared`, `vqa_confusion`, `vqa_generators`). It uses only the standard library.
 
 ## Rules
 
