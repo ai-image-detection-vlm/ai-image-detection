@@ -1,4 +1,4 @@
-"""Optional CMPE460 STU2 ablation: CLIP/SigLIP frozen image + caption features.
+"""Optional STU2 ablation: CLIP/SigLIP frozen image + caption features.
 
 Use the exact same splits and image feature pipeline as train_linear_probe.py.
 Only the new text features and a new linear classifier are trained/evaluated.

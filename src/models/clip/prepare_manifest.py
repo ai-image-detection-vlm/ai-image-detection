@@ -1,4 +1,4 @@
-"""Convert a labeled image CSV + image folder to Group 5's ManifestDataset CSV.
+"""Convert a labeled image CSV + image folder to the project's ManifestDataset CSV.
 
 Example (from the repository root):
 python -m src.models.clip.prepare_manifest \

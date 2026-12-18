@@ -31,9 +31,9 @@
     "seed": 42,
     "max_train_batches": null,
     "max_eval_batches": null,
-    "splits_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/splits",
-    "results_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/results",
-    "checkpoint_dir": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/checkpoints",
+    "splits_dir": "splits",
+    "results_dir": "results",
+    "checkpoint_dir": "checkpoints",
     "best_epoch": 0,
     "history": [],
     "split_sizes": {

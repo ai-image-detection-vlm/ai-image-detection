@@ -136,7 +136,7 @@
     }
   },
   "config": {
-    "checkpoint": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints/guney__vit_b_16__tiny_genimage.pt",
+    "checkpoint": "checkpoints/guney__vit_b_16__tiny_genimage.pt",
     "n": 9999,
     "batch_size": 64,
     "jpeg_quality": null

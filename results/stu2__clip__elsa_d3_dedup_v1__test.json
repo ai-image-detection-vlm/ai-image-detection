@@ -29,7 +29,7 @@
     "val_size": 1952,
     "test_size": 3920,
     "dataset_source_type": "manifest",
-    "cache_path": "/Users/nisaustun/.cache/cmpe460_stu2"
+    "cache_path": "~/.cache/ai_image_detection_stu2"
   },
   "device": "mps",
   "machine": "macOS-15.1-arm64-arm-64bit-Mach-O",

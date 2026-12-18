@@ -126,9 +126,9 @@
     "tag": "no-Midjourney",
     "max_train_batches": null,
     "max_eval_batches": null,
-    "splits_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/splits",
-    "results_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/results",
-    "checkpoint_dir": "/Users/guneytepeli/Documents/GitHub/cmpe460-ai-image-detection/checkpoints",
+    "splits_dir": "splits",
+    "results_dir": "results",
+    "checkpoint_dir": "checkpoints",
     "best_epoch": 5,
     "history": [
       {

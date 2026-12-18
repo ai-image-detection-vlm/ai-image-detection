@@ -9,7 +9,7 @@ in sync with the repo.
 
 Style follows the group's Overleaf project: booktabs rules, [htbp], \\small/\\footnotesize,
 accuracy and recall in percent (3 / 2 decimals), F1, macro-F1 and ROC-AUC with 4 decimals.
-F1 is the FAKE-class F1 (`f1` in the JSONs), the column the course's result table asks for.
+F1 is the FAKE-class F1 (`f1` in the JSONs), the column the project's result table asks for.
 """
 
 import argparse

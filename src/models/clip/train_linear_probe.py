@@ -1,4 +1,4 @@
-"""CLIP / SigLIP frozen-image-encoder + trained linear probe, for CMPE460 Group 5.
+"""CLIP / SigLIP frozen-image-encoder + trained linear probe, for the shared detection benchmark.
 
 Run from the repository ROOT, for example:
     python -m src.models.clip.train_linear_probe \
@@ -34,7 +34,7 @@ MODEL_IDS = {
     "clip": "openai/clip-vit-base-patch16",
     "siglip": "google/siglip-base-patch16-224",
 }
-CACHE_ROOT = Path.home() / ".cache" / "cmpe460_stu2"
+CACHE_ROOT = Path.home() / ".cache" / "ai_image_detection_stu2"
 
 
 def parse_args() -> argparse.Namespace:

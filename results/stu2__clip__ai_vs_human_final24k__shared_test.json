@@ -136,7 +136,7 @@
     }
   },
   "config": {
-    "checkpoint": "/Users/nisaustun/.cache/cmpe460_stu2/heads/clip_ai_vs_human_final24k.pt",
+    "checkpoint": "~/.cache/ai_image_detection_stu2/heads/clip_ai_vs_human_final24k.pt",
     "pretrained_id": "openai/clip-vit-base-patch16",
     "method": "frozen_image_encoder_linear_probe",
     "feature_dim": 512,

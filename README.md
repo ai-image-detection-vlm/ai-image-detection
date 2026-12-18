@@ -1,15 +1,15 @@
 # Vision-Language Models for AI-Generated Image Detection
 
-CMPE 460 Deep Learning final project (Group 5).
+Deep learning project by a three-person team.
 Comparing image-only, CLIP-based and VQA-based detectors for real vs. AI-generated images.
 
-| Student | Role | Models | Training method | Datasets |
+| Member | Role | Models | Training method | Datasets |
 |---|---|---|---|---|
 | Güney Tepeli | Image-only (`src/models/image_only/`) | ResNet-50, ViT | Full fine-tune (both) | CIFAKE, Tiny-GenImage |
 | Nisanur Üstün | Vision-language embedding (`src/models/clip/`) | CLIP, SigLIP | Linear probe (both) | ELSA D3, AI vs. Human-Generated |
 | Nisanur Kaptan | VQA-based (`src/models/vqa/`) | BLIP-base VQA, Qwen2-VL-2B | LoRA (both) | Defactify MS COCOAI, ArtiFact |
 
-Each student's two models come from different model families, and both are trained with the same method, so a
+Each member's two models come from different model families, and both are trained with the same method, so a
 difference between them is caused by the model and not by the training recipe.
 
 All six models are also evaluated on a **shared test set** (Synthbuster + RAISE-1k) that no model is trained on.

@@ -136,7 +136,7 @@
     }
   },
   "config": {
-    "checkpoint": "/Users/nisanurkaptan/Desktop/460finalProject/cmpe460-ai-image-detection/checkpoints/kaptan__qwen2_vl_2b__defactify__lora.pt",
+    "checkpoint": "checkpoints/kaptan__qwen2_vl_2b__defactify__lora.pt",
     "zero_shot": false,
     "n": 9999,
     "batch_size": 8,

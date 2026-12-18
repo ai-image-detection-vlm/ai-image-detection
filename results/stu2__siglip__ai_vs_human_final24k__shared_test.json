@@ -136,7 +136,7 @@
     }
   },
   "config": {
-    "checkpoint": "/Users/nisaustun/.cache/cmpe460_stu2/heads/siglip_ai_vs_human_final24k.pt",
+    "checkpoint": "~/.cache/ai_image_detection_stu2/heads/siglip_ai_vs_human_final24k.pt",
     "pretrained_id": "google/siglip-base-patch16-224",
     "method": "frozen_image_encoder_linear_probe",
     "feature_dim": 768,
